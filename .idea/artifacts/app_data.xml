@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="app-data">
+    <output-path>$PROJECT_DIR$/app-data/build/libs</output-path>
+    <root id="archive" name="app-data.jar">
+      <element id="module-output" name="app-template.app-data.androidMain" />
+    </root>
+  </artifact>
+</component>

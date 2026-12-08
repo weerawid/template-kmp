@@ -1,0 +1,212 @@
+<changelist name="update_gradle_8_5" date="1795666843190" recycled="false">
+  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/shelved.patch" />
+  <option name="DESCRIPTION" value="update gradle 8.5" />
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-hdpi/ic_app_luancher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-hdpi/ic_app_luancher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_foreground.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-hdpi/ic_app_luancher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_round.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-mdpi/ic_app_luancher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-mdpi/ic_app_luancher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_foreground1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-mdpi/ic_app_luancher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_round1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xhdpi/ic_app_luancher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xhdpi/ic_app_luancher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_foreground2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xhdpi/ic_app_luancher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_round2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxhdpi/ic_app_luancher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxhdpi/ic_app_luancher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_foreground3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxhdpi/ic_app_luancher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_round3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxxhdpi/ic_app_luancher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxxhdpi/ic_app_luancher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_foreground4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/res/mipmap-xxxhdpi/ic_app_luancher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher_round4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/dev/ic_app_launcher-playstore.png" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher-playstore.png" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-hdpi/ic_app_launcher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-hdpi/ic_app_launcher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_foreground.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-hdpi/ic_app_launcher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_round.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-mdpi/ic_app_launcher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-mdpi/ic_app_launcher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_foreground1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-mdpi/ic_app_launcher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_round1.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xhdpi/ic_app_launcher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xhdpi/ic_app_launcher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_foreground2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xhdpi/ic_app_launcher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_round2.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxhdpi/ic_app_launcher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxhdpi/ic_app_launcher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_foreground3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxhdpi/ic_app_launcher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_round3.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxxhdpi/ic_app_launcher.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxxhdpi/ic_app_launcher_foreground.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_foreground4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/mipmap-xxxhdpi/ic_app_launcher_round.webp" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_launcher_round4.webp" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app/src/main/res/ic_app_luancher-playstore.png" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/ic_app_luancher-playstore.png" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/font/prompt_bold.ttf" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/font/prompt_light.ttf" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/font/prompt_regular.ttf" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/mipmap-hdpi/ic_logo_temp_dev.png" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/mipmap-mdpi/ic_logo_temp_dev.png" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/mipmap-xhdpi/ic_logo_temp_dev.png" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/mipmap-xxhdpi/ic_logo_temp_dev.png" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="app-common/src/main/res/mipmap-xxxhdpi/ic_logo_temp_dev.png" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_bold.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_bold.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_extra_light.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_extra_light.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_light.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_light.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_medium.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_medium.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_regular.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_regular.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_semi_bold.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_semi_bold.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/androidMain/res/font/anuphan_thin.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_thin.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_bold.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_bold1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_extra_light.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_extra_light1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_light.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_light1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_medium.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_medium1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_regular.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_regular1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_semi_bold.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_semi_bold1.ttf" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="app-common/src/commonMain/composeResources/font/anuphan_thin.ttf" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/update_gradle_8_5/anuphan_thin1.ttf" />
+  </binary>
+</changelist>

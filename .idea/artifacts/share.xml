@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="share">
+    <output-path>$PROJECT_DIR$/share/build/libs</output-path>
+    <root id="archive" name="share.jar">
+      <element id="module-output" name="app-template.share.androidMain" />
+    </root>
+  </artifact>
+</component>

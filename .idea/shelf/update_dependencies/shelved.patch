@@ -1,0 +1,460 @@
+Index: app-data/src/main/java/com/tw/appdata/auth/AuthRepositoryImpl.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.appdata.auth\n\nimport com.tw.appcommon.common.BaseRepository\nimport com.tw.appcommon.common.BaseService\nimport com.tw.appcommon.utils.network.Networkable\nimport com.tw.appdata.auth.data.AuthSignInRequest\nimport com.tw.appdata.auth.data.AuthSignInResponse\nimport kotlinx.coroutines.flow.Flow\nimport retrofit2.Retrofit\nimport javax.inject.Inject\n\nclass AuthRepositoryImpl @Inject constructor (\n    private val networkable: Networkable,\n    retrofit: Retrofit\n): BaseRepository<AuthApi>(retrofit), AuthRepository {\n\n\toverride val serviceClass = AuthApi::class.java\n\n\toverride fun getAuthSignIn(request: AuthSignInRequest): Flow<AuthSignInResponse> {\n\t\treturn object : BaseService<AuthSignInResponse>(networkable) {\n\t\t\toverride suspend fun callApi(): AuthSignInResponse = service.getAuthSignIn(request)\n\t\t}.execute()\n\t}\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app-data/src/main/java/com/tw/appdata/auth/AuthRepositoryImpl.kt b/app-data/src/main/java/com/tw/appdata/auth/AuthRepositoryImpl.kt
+--- a/app-data/src/main/java/com/tw/appdata/auth/AuthRepositoryImpl.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/app-data/src/main/java/com/tw/appdata/auth/AuthRepositoryImpl.kt	(date 1795151703992)
+@@ -3,9 +3,13 @@
+ import com.tw.appcommon.common.BaseRepository
+ import com.tw.appcommon.common.BaseService
+ import com.tw.appcommon.utils.network.Networkable
+-import com.tw.appdata.auth.data.AuthSignInRequest
+ import com.tw.appdata.auth.data.AuthSignInResponse
++import com.tw.appdata.auth.model.AuthSignInParams
++import com.tw.appdata.auth.model.AuthSignInResult
++import com.tw.appdata.auth.model.mapToRequest
++import com.tw.appdata.auth.model.mapToResult
+ import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.map
+ import retrofit2.Retrofit
+ import javax.inject.Inject
+ 
+@@ -16,9 +20,10 @@
+ 
+ 	override val serviceClass = AuthApi::class.java
+ 
+-	override fun getAuthSignIn(request: AuthSignInRequest): Flow<AuthSignInResponse> {
++	override fun getAuthSignIn(params: AuthSignInParams): Flow<AuthSignInResult> {
++		val request = params.mapToRequest()
+ 		return object : BaseService<AuthSignInResponse>(networkable) {
+ 			override suspend fun callApi(): AuthSignInResponse = service.getAuthSignIn(request)
+-		}.execute()
++		}.execute().map { it.mapToResult() }
+ 	}
+ }
+\ No newline at end of file
+Index: app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInParams.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInParams.kt b/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInParams.kt
+new file mode 100644
+--- /dev/null	(date 1795151703984)
++++ b/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInParams.kt	(date 1795151703984)
+@@ -0,0 +1,13 @@
++package com.tw.appdata.auth.model
++
++import com.tw.appdata.auth.data.AuthSignInRequest
++
++data class AuthSignInParams(
++  val username: String,
++  val password: String
++)
++
++fun AuthSignInParams.mapToRequest() = AuthSignInRequest(
++  username = username,
++  password = password
++)
+\ No newline at end of file
+Index: features/main/src/main/java/com/tw/features/main/ui/auth/AuthScreen.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.features.main.ui.auth\n\nimport androidx.compose.animation.AnimatedVisibility\nimport androidx.compose.animation.fadeIn\nimport androidx.compose.animation.fadeOut\nimport androidx.compose.animation.slideInVertically\nimport androidx.compose.animation.slideOutVertically\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.interaction.MutableInteractionSource\nimport androidx.compose.foundation.layout.Arrangement\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.platform.LocalFocusManager\nimport androidx.compose.ui.tooling.preview.Preview\nimport com.tw.appcommon.common.BaseScreen\nimport com.tw.appcommon.theme.AppTheme\nimport com.tw.appcommon.theme.AquaTiffany\nimport com.tw.appcommon.theme.colorGray01\nimport com.tw.appcommon.theme.colorTransparent\nimport com.tw.appcommon.theme.cornerRadius5\nimport com.tw.appcommon.theme.element.CommonEditText\nimport com.tw.appcommon.theme.element.CommonHyperLink\nimport com.tw.appcommon.theme.element.CommonButton\nimport com.tw.appcommon.theme.spacing3\nimport com.tw.appcommon.theme.spacing4\nimport com.tw.appcommon.theme.spacing5\nimport com.tw.appcommon.theme.spacing8\nimport com.tw.appcommon.theme.spacing9\nimport kotlinx.coroutines.CoroutineScope\nimport kotlinx.coroutines.flow.asStateFlow\nimport kotlinx.coroutines.launch\n\nclass AuthScreen: BaseScreen<AuthViewModel>() {\n\n\toverride fun onCreate(scope: CoroutineScope) {\n\t\tscope.launch {\n\t\t\tvm?.initialize()\n\t\t}\n\t}\n\n\toverride fun onStart(scope: CoroutineScope) {\n\t\tscope.launch {\n\t\t\tvm?.startAnimation()\n\t\t}\n\t}\n\n\toverride fun onResume(scope: CoroutineScope) {\n\t\tscope.launch {\n\t\t\tvm?.startAnimation()\n\t\t}\n\t}\n\n\toverride fun onBackPressed() {\n\t\tprintln(\"TW:BackPressed\")\n\t}\n\n\t@Composable\n\t@Preview(showSystemUi = true)\n\toverride fun createScreen() {\n\t\tAppTheme(\n\t\t\tstatusBarColors = colorTransparent\n\t\t) {\n\t\t\tval focusManager = LocalFocusManager.current\n\t\t\tBox(\n\t\t\t\tmodifier = Modifier\n\t\t\t\t\t.fillMaxSize()\n\t\t\t\t\t.clickable(\n\t\t\t\t\t\tenabled = true,\n\t\t\t\t\t\tonClickLabel = \"\",\n\t\t\t\t\t\tonClick = { focusManager.clearFocus() },\n\t\t\t\t\t\tindication = null,\n\t\t\t\t\t\tinteractionSource = remember { MutableInteractionSource() }\n\t\t\t\t\t)\n\t\t\t\t\t.background(AquaTiffany),\n\t\t\t\tcontentAlignment = Alignment.BottomCenter\n\t\t\t) {\n\t\t\t\tviewInputBox()\n\t\t\t}\n\t\t}\n\t}\n\n\t@Composable\n\tfun viewInputBox() {\n\t\tval cardRadius = cornerRadius5\n\t\tval shape = RoundedCornerShape(\n\t\t\ttopStart = cardRadius,\n\t\t\ttopEnd = cardRadius\n\t\t)\n\n\t\tval animAlphaEnter = .3f\n\t\tAnimatedVisibility(\n\t\t\tvisible = vm?.visibleInputBox?.asStateFlow()?.value.isPreview(true),\n\t\t\tenter =  slideInVertically(\n\t\t\t\tinitialOffsetY = { it }\n\t\t\t) + fadeIn(initialAlpha = animAlphaEnter),\n\t\t\texit = slideOutVertically(\n\t\t\t\ttargetOffsetY = {\n\t\t\t\t\tit\n\t\t\t\t}\n\t\t\t) + fadeOut(targetAlpha = 0f)\n\t\t) {\n\t\t\tBox(\n\t\t\t\tmodifier = Modifier\n\t\t\t\t\t.fillMaxWidth(),\n\t\t\t\tcontentAlignment = Alignment.BottomEnd\n\t\t\t) {\n\t\t\t\tBox(\n\t\t\t\t\tmodifier = Modifier\n\t\t\t\t\t\t.clip(shape)\n\t\t\t\t\t\t.background(colorGray01),\n\t\t\t\t\tcontentAlignment = Alignment.BottomEnd\n\t\t\t\t) {\n\t\t\t\t\tColumn(\n\t\t\t\t\t\tmodifier = Modifier\n\t\t\t\t\t\t\t.padding(\n\t\t\t\t\t\t\t\tvertical = spacing8,\n\t\t\t\t\t\t\t\thorizontal = spacing5\n\t\t\t\t\t\t\t)\n\t\t\t\t\t) {\n\t\t\t\t\t\tColumn(\n\t\t\t\t\t\t\tmodifier = Modifier\n\t\t\t\t\t\t\t\t.padding(\n\t\t\t\t\t\t\t\t\tstart = spacing3,\n\t\t\t\t\t\t\t\t\tend = spacing3,\n\t\t\t\t\t\t\t\t\tbottom = spacing9\n\t\t\t\t\t\t\t\t),\n\t\t\t\t\t\t\tverticalArrangement = Arrangement.spacedBy(spacing4)\n\t\t\t\t\t\t) {\n\t\t\t\t\t\t\tusernameTextInput()\n\t\t\t\t\t\t\tpasswordTextInput()\n\t\t\t\t\t\t\thyperLinkText()\n\t\t\t\t\t\t}\n\n\t\t\t\t\t\tnavigateButton()\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\t@Composable\n\tprivate fun usernameTextInput() {\n\t\tvar text by remember { mutableStateOf(\"\") }\n\n\t\tCommonEditText(\n\t\t\tlabel = \"Username\",\n\t\t\tvalue = text,\n\t\t\tfixLabel = true,\n\t\t) {\n\t\t\ttext = it\n\t\t}\n\t}\n\n\t@Composable\n\tprivate fun passwordTextInput() {\n\t\tvar text by remember { mutableStateOf(\"\") }\n\n\t\tCommonEditText(\n\t\t\tlabel = \"Password\",\n\t\t\tvalue = text,\n\t\t\tfixLabel = true\n\t\t) {\n\t\t\ttext = it\n\t\t}\n\t}\n\n\t@Composable\n\tprivate fun hyperLinkText() {\n\t\tBox(\n\t\t\tmodifier = Modifier\n\t\t\t\t.padding(\n\t\t\t\t\tend = spacing5\n\t\t\t\t)\n\t\t\t\t.fillMaxWidth(),\n\t\t\tcontentAlignment = Alignment.BottomEnd\n\t\t) {\n\t\t\tCommonHyperLink(\n\t\t\t\ttext = \"ลืมรหัสผ่าน\",\n\t\t\t\ttags = mapOf(\"ลืมรหัสผ่าน\" to HYPERLINK_FORGOT),\n\t\t\t\tonClick = { tag, annotaion ->\n\t\t\t\t\tprintln(\"TW:TAG=$tag\")\n\t\t\t\t\tprintln(\"TW:ANO=$annotaion\")\n\t\t\t\t}\n\t\t\t)\n\t\t}\n\t}\n\n\t@Composable\n\tprivate fun navigateButton() {\n\t\tCommonButton(label = \"ทดสอบ\") {\n\t\t\tvm?.onClickAction()\n\t\t}\n\t}\n\n\tcompanion object {\n\t\tconst val HYPERLINK_FORGOT = \"HYPERLINK_FORGOT\"\n\t}\n}\n\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthScreen.kt b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthScreen.kt
+--- a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthScreen.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthScreen.kt	(date 1795151704002)
+@@ -70,6 +70,17 @@
+ 	@Composable
+ 	@Preview(showSystemUi = true)
+ 	override fun createScreen() {
++		//do nothing
++	}
++
++	@Composable
++	fun AuthContent(
++		state: AuthUiState,
++		visibleInputBox: Boolean,
++		onUsernameChange: (String)->Unit,
++		onPasswordChange: (String)->Unit,
++		onSignIn: ()->Unit
++	) {
+ 		AppTheme(
+ 			statusBarColors = colorTransparent
+ 		) {
+@@ -87,13 +98,27 @@
+ 					.background(AquaTiffany),
+ 				contentAlignment = Alignment.BottomCenter
+ 			) {
+-				viewInputBox()
++				viewInputBox(
++          userValue = state.username,
++					visibleInputBox = visibleInputBox,
++          onUserChange = onUsernameChange,
++          passValue = state.password,
++          onPassChange = onPasswordChange,
++          onSignIn = onSignIn
++        )
+ 			}
+ 		}
+ 	}
+ 
+ 	@Composable
+-	fun viewInputBox() {
++	fun viewInputBox(
++		userValue: String,
++		visibleInputBox: Boolean,
++		onUserChange: (String)->Unit,
++		passValue: String,
++		onPassChange: (String)-> Unit,
++		onSignIn: ()-> Unit
++	) {
+ 		val cardRadius = cornerRadius5
+ 		val shape = RoundedCornerShape(
+ 			topStart = cardRadius,
+@@ -102,7 +127,7 @@
+ 
+ 		val animAlphaEnter = .3f
+ 		AnimatedVisibility(
+-			visible = vm?.visibleInputBox?.asStateFlow()?.value.isPreview(true),
++			visible = visibleInputBox,
+ 			enter =  slideInVertically(
+ 				initialOffsetY = { it }
+ 			) + fadeIn(initialAlpha = animAlphaEnter),
+@@ -139,12 +164,12 @@
+ 								),
+ 							verticalArrangement = Arrangement.spacedBy(spacing4)
+ 						) {
+-							usernameTextInput()
+-							passwordTextInput()
++							usernameTextInput(userValue, onUserChange)
++							passwordTextInput(passValue, onPassChange)
+ 							hyperLinkText()
+ 						}
+ 
+-						navigateButton()
++						navigateButton(onSignIn)
+ 					}
+ 				}
+ 			}
+@@ -152,28 +177,32 @@
+ 	}
+ 
+ 	@Composable
+-	private fun usernameTextInput() {
+-		var text by remember { mutableStateOf("") }
+-
++	private fun usernameTextInput(
++		value: String,
++		onValueChange: (String)-> Unit
++	) {
+ 		CommonEditText(
+ 			label = "Username",
+-			value = text,
++			value = value,
+ 			fixLabel = true,
+-		) {
+-			text = it
++		) { text ->
++			onValueChange.invoke(text)
+ 		}
+ 	}
+ 
+ 	@Composable
+-	private fun passwordTextInput() {
++	private fun passwordTextInput(
++		value: String,
++		onValueChange: (String)-> Unit
++	) {
+ 		var text by remember { mutableStateOf("") }
+ 
+ 		CommonEditText(
+ 			label = "Password",
+-			value = text,
++			value = value,
+ 			fixLabel = true
+-		) {
+-			text = it
++		) { text ->
++			onValueChange.invoke(text)
+ 		}
+ 	}
+ 
+@@ -199,9 +228,9 @@
+ 	}
+ 
+ 	@Composable
+-	private fun navigateButton() {
++	private fun navigateButton(onSingIn: ()-> Unit) {
+ 		CommonButton(label = "ทดสอบ") {
+-			vm?.onClickAction()
++			onSingIn.invoke()
+ 		}
+ 	}
+ 
+Index: app-data/src/main/java/com/tw/appdata/auth/AuthRepository.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.appdata.auth\n\nimport com.tw.appdata.auth.data.AuthSignInRequest\nimport com.tw.appdata.auth.data.AuthSignInResponse\nimport kotlinx.coroutines.flow.Flow\nimport retrofit2.http.Body\nimport retrofit2.http.POST\n\ninterface AuthRepository {\n\tfun getAuthSignIn(request: AuthSignInRequest): Flow<AuthSignInResponse>\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app-data/src/main/java/com/tw/appdata/auth/AuthRepository.kt b/app-data/src/main/java/com/tw/appdata/auth/AuthRepository.kt
+--- a/app-data/src/main/java/com/tw/appdata/auth/AuthRepository.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/app-data/src/main/java/com/tw/appdata/auth/AuthRepository.kt	(date 1795151703990)
+@@ -2,10 +2,12 @@
+ 
+ import com.tw.appdata.auth.data.AuthSignInRequest
+ import com.tw.appdata.auth.data.AuthSignInResponse
++import com.tw.appdata.auth.model.AuthSignInParams
++import com.tw.appdata.auth.model.AuthSignInResult
+ import kotlinx.coroutines.flow.Flow
+ import retrofit2.http.Body
+ import retrofit2.http.POST
+ 
+ interface AuthRepository {
+-	fun getAuthSignIn(request: AuthSignInRequest): Flow<AuthSignInResponse>
++	fun getAuthSignIn(params: AuthSignInParams): Flow<AuthSignInResult>
+ }
+\ No newline at end of file
+Index: features/main/src/main/java/com/tw/features/main/ui/auth/AuthRoute.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthRoute.kt b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthRoute.kt
+new file mode 100644
+--- /dev/null	(date 1795151703997)
++++ b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthRoute.kt	(date 1795151703997)
+@@ -0,0 +1,26 @@
++package com.tw.features.main.ui.auth
++
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.LaunchedEffect
++import androidx.hilt.navigation.compose.hiltViewModel
++import androidx.lifecycle.compose.collectAsStateWithLifecycle
++
++@Composable
++fun AuthRoute(vm: AuthViewModel = hiltViewModel<AuthViewModel>())  {
++  val state by vm.uiState.collectAsStateWithLifecycle()
++  val visible by vm.visibleInputBox.collectAsStateWithLifecycle()
++
++  LaunchedEffect(vm) {
++    vm.initialize()
++    vm.startAnimation()
++  }
++
++  AuthScreen().AuthContent(
++    state = state,
++    visibleInputBox = visible,
++    onUsernameChange = vm::onUsernameChange,
++    onPasswordChange = vm::onPasswordChange,
++    onSignIn = vm::onClickAction
++  ) 
++}
+\ No newline at end of file
+Index: app/src/main/java/com/tw/apptemplate/ui/main/MainActivity.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.apptemplate.ui.main\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.activity.viewModels\nimport androidx.compose.animation.*\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.tooling.preview.Preview\nimport androidx.hilt.navigation.compose.hiltViewModel\nimport androidx.lifecycle.viewmodel.compose.viewModel\nimport androidx.navigation.compose.NavHost\nimport androidx.navigation.compose.rememberNavController\nimport com.tw.appcommon.theme.*\nimport com.tw.apptemplate.route.Router\nimport com.tw.apptemplate.route.ScreenRouter\nimport dagger.hilt.android.AndroidEntryPoint\nimport kotlinx.coroutines.flow.asStateFlow\n\n@AndroidEntryPoint\nclass MainActivity : ComponentActivity() {\n\n\toverride fun onCreate(savedInstanceState: Bundle?) {\n\t\tsuper.onCreate(savedInstanceState)\n\n\t\tsetContent {\n\t\t\tsetContentView()\n\t\t}\n\t}\n\n\t@Composable\n\tfun setContentView() {\n\t\tAppTheme {\n\t\t\tsetNavHost()\n\t\t}\n\t}\n\n\t@Composable\n\tfun setNavHost(){\n\t\tval navController = rememberNavController()\n\t\tval router = Router(navController)\n\t\tNavHost(navController = navController, startDestination = ScreenRouter.SPLASH_SCREEN.value, builder = {\n\t\t\trouter.getRouter(this)\n\t\t})\n\t}\n\n\t@Composable\n\t@Preview(showSystemUi = true)\n\tfun previewActivityMain() {\n\t\tsetContentView()\n\t}\n}\n\n\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/tw/apptemplate/ui/main/MainActivity.kt b/app/src/main/java/com/tw/apptemplate/ui/main/MainActivity.kt
+--- a/app/src/main/java/com/tw/apptemplate/ui/main/MainActivity.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/app/src/main/java/com/tw/apptemplate/ui/main/MainActivity.kt	(date 1795151703977)
+@@ -47,9 +47,16 @@
+ 	fun setNavHost(){
+ 		val navController = rememberNavController()
+ 		val router = Router(navController)
+-		NavHost(navController = navController, startDestination = ScreenRouter.SPLASH_SCREEN.value, builder = {
+-			router.getRouter(this)
+-		})
++
++
++		NavHost(
++
++			navController = navController,
++			startDestination = ScreenRouter.SPLASH_SCREEN.value,
++			builder = {
++				router.getRouter(this)
++			}
++		)
+ 	}
+ 
+ 	@Composable
+Index: app-domain/src/main/java/com/tw/appdomain/auth/GetAuthSignInUseCase.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.appdomain.auth\n\nimport com.tw.appcommon.common.BaseUseCase\nimport com.tw.appdata.auth.AuthRepository\nimport com.tw.appdata.auth.data.AuthSignInRequest\nimport com.tw.appdata.auth.data.AuthSignInResponse\nimport kotlinx.coroutines.flow.Flow\nimport javax.inject.Inject\n\nclass GetAuthSignInUseCase @Inject constructor(\n\tprivate val api: AuthRepository\n): BaseUseCase.WithParams<AuthSignInRequest, AuthSignInResponse>() {\n\n\toverride fun validateParams(params: AuthSignInRequest): AuthSignInRequest {\n\t\treturn params\n\t}\n\n\toverride suspend fun executeRepo(request: AuthSignInRequest): Flow<AuthSignInResponse> {\n\t\treturn api.getAuthSignIn(request)\n\t}\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app-domain/src/main/java/com/tw/appdomain/auth/GetAuthSignInUseCase.kt b/app-domain/src/main/java/com/tw/appdomain/auth/GetAuthSignInUseCase.kt
+--- a/app-domain/src/main/java/com/tw/appdomain/auth/GetAuthSignInUseCase.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/app-domain/src/main/java/com/tw/appdomain/auth/GetAuthSignInUseCase.kt	(date 1795151703995)
+@@ -2,20 +2,23 @@
+ 
+ import com.tw.appcommon.common.BaseUseCase
+ import com.tw.appdata.auth.AuthRepository
+-import com.tw.appdata.auth.data.AuthSignInRequest
+-import com.tw.appdata.auth.data.AuthSignInResponse
++import com.tw.appdata.auth.model.AuthSignInParams
++import com.tw.appdata.auth.model.AuthSignInResult
++import com.tw.appdata.auth.model.mapToRequest
++import com.tw.appdata.auth.model.mapToResult
+ import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.map
+ import javax.inject.Inject
+ 
+ class GetAuthSignInUseCase @Inject constructor(
+ 	private val api: AuthRepository
+-): BaseUseCase.WithParams<AuthSignInRequest, AuthSignInResponse>() {
++): BaseUseCase.WithParams<AuthSignInParams, AuthSignInResult>() {
+ 
+-	override fun validateParams(params: AuthSignInRequest): AuthSignInRequest {
++	override fun validateParams(params: AuthSignInParams): AuthSignInParams {
+ 		return params
+ 	}
+ 
+-	override suspend fun executeRepo(request: AuthSignInRequest): Flow<AuthSignInResponse> {
+-		return api.getAuthSignIn(request)
++	override suspend fun executeRepo(params: AuthSignInParams): Flow<AuthSignInResult> {
++		return api.getAuthSignIn(params)
+ 	}
+ }
+\ No newline at end of file
+Index: app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInResult.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInResult.kt b/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInResult.kt
+new file mode 100644
+--- /dev/null	(date 1795151703987)
++++ b/app-data/src/main/java/com/tw/appdata/auth/model/AuthSignInResult.kt	(date 1795151703987)
+@@ -0,0 +1,11 @@
++package com.tw.appdata.auth.model
++
++import com.tw.appdata.auth.data.AuthSignInResponse
++
++data class AuthSignInResult(
++  val status: String
++)
++
++fun AuthSignInResponse.mapToResult() = AuthSignInResult(
++  status = status
++)
+\ No newline at end of file
+Index: features/main/src/main/java/com/tw/features/main/ui/auth/AuthViewModel.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.tw.features.main.ui.auth\n\nimport androidx.lifecycle.viewModelScope\nimport com.tw.appcommon.common.BaseViewModel\nimport com.tw.appcommon.inject.AndroidFingerprintQualifier\nimport com.tw.appcommon.pref.LocalPref\nimport com.tw.appcommon.sessions.DataSession\nimport com.tw.appcommon.utils.network.Networkable\nimport com.tw.appcommon.utils.network.connectivity.NetworkConnectivity\nimport com.tw.appdata.auth.data.AuthSignInRequest\nimport com.tw.appdomain.auth.GetAuthSignInUseCase\nimport dagger.hilt.android.lifecycle.HiltViewModel\nimport kotlinx.coroutines.flow.MutableSharedFlow\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.asSharedFlow\nimport kotlinx.coroutines.flow.catch\nimport kotlinx.coroutines.flow.launchIn\nimport kotlinx.coroutines.flow.onCompletion\nimport kotlinx.coroutines.flow.onEach\nimport kotlinx.coroutines.flow.onStart\nimport kotlinx.coroutines.launch\nimport javax.inject.Inject\nimport javax.inject.Provider\n\n@HiltViewModel\nclass AuthViewModel @Inject constructor(\n\t@AndroidFingerprintQualifier private val fingerprints: Provider<List<String>>,\n\tprivate val authSignInUseCase: GetAuthSignInUseCase,\n\tprivate val networkConnectivity: NetworkConnectivity,\n\tprivate val localPref: LocalPref,\n\tprivate val dataSession: DataSession,\n\tprivate val networkable: Networkable\n): BaseViewModel(){\n\n\tval visibleInputBox = MutableStateFlow<Boolean>(false)\n\n\tfun initialize() {\n\t\tprintln(\"TW:initialize\")\n\t\tviewModelScope.launch {\n\t\t\tnetworkConnectivityListener(networkConnectivity).collect {\n\t\t\t\tprintln(\"TW:Nwtwork=$it\")\n\t\t\t}\n\t\t}\n\t}\n\n\tfun startAnimation() {\n\t\tvisibleInputBox()\n\t}\n\n\tfun onClickAction() {\n\t\tauthSignInUseCase.execute(\n\t\t\tAuthSignInRequest(\n\t\t\t\tusername = \"username\",\n\t\t\t\tpassword = \"password\"\n\t\t\t)\n\t\t)\n\t\t\t.onStart { println(\"onStart\") }\n\t\t\t.onCompletion { println(\"onCompletion\") }\n\t\t\t.catch { e -> println(\"catch: ${e.message}\") }\n\t\t\t.onEach { println(\"onEach\") }\n\t\t\t.launchIn(viewModelScope)\n\t}\n\n\tprivate fun visibleInputBox() {\n\t\tvisibleInputBox.value = true\n\t}\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthViewModel.kt b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthViewModel.kt
+--- a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthViewModel.kt	(revision b5a7f103b7fb7d9a036bddfb08278ed3617dfc0e)
++++ b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthViewModel.kt	(date 1795151704008)
+@@ -2,44 +2,35 @@
+ 
+ import androidx.lifecycle.viewModelScope
+ import com.tw.appcommon.common.BaseViewModel
+-import com.tw.appcommon.inject.AndroidFingerprintQualifier
+-import com.tw.appcommon.pref.LocalPref
+-import com.tw.appcommon.sessions.DataSession
+-import com.tw.appcommon.utils.network.Networkable
+ import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
+-import com.tw.appdata.auth.data.AuthSignInRequest
++import com.tw.appdata.auth.model.AuthSignInParams
+ import com.tw.appdomain.auth.GetAuthSignInUseCase
+ import dagger.hilt.android.lifecycle.HiltViewModel
+-import kotlinx.coroutines.flow.MutableSharedFlow
+ import kotlinx.coroutines.flow.MutableStateFlow
+-import kotlinx.coroutines.flow.asSharedFlow
++import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.flow.catch
+ import kotlinx.coroutines.flow.launchIn
+ import kotlinx.coroutines.flow.onCompletion
+ import kotlinx.coroutines.flow.onEach
+ import kotlinx.coroutines.flow.onStart
++import kotlinx.coroutines.flow.update
+ import kotlinx.coroutines.launch
+ import javax.inject.Inject
+-import javax.inject.Provider
+ 
+ @HiltViewModel
+ class AuthViewModel @Inject constructor(
+-	@AndroidFingerprintQualifier private val fingerprints: Provider<List<String>>,
+ 	private val authSignInUseCase: GetAuthSignInUseCase,
+ 	private val networkConnectivity: NetworkConnectivity,
+-	private val localPref: LocalPref,
+-	private val dataSession: DataSession,
+-	private val networkable: Networkable
+ ): BaseViewModel(){
+ 
++	private val _uiState = MutableStateFlow(AuthUiState())
++	val uiState = _uiState.asStateFlow()
++
+ 	val visibleInputBox = MutableStateFlow<Boolean>(false)
+ 
+ 	fun initialize() {
+-		println("TW:initialize")
+ 		viewModelScope.launch {
+-			networkConnectivityListener(networkConnectivity).collect {
+-				println("TW:Nwtwork=$it")
+-			}
++			networkConnectivityListener(networkConnectivity)
+ 		}
+ 	}
+ 
+@@ -49,7 +40,7 @@
+ 
+ 	fun onClickAction() {
+ 		authSignInUseCase.execute(
+-			AuthSignInRequest(
++			AuthSignInParams(
+ 				username = "username",
+ 				password = "password"
+ 			)
+@@ -61,6 +52,14 @@
+ 			.launchIn(viewModelScope)
+ 	}
+ 
++	fun onUsernameChange(value: String) {
++		_uiState.update { it.copy(username = value) }
++	}
++
++	fun onPasswordChange(value: String) {
++		_uiState.update { it.copy(password = value) }
++	}
++
+ 	private fun visibleInputBox() {
+ 		visibleInputBox.value = true
+ 	}
+Index: features/main/src/main/java/com/tw/features/main/ui/auth/AuthUiState.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/features/main/src/main/java/com/tw/features/main/ui/auth/AuthUiState.kt b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthUiState.kt
+new file mode 100644
+--- /dev/null	(date 1795151704004)
++++ b/features/main/src/main/java/com/tw/features/main/ui/auth/AuthUiState.kt	(date 1795151704004)
+@@ -0,0 +1,7 @@
++package com.tw.features.main.ui.auth
++
++data class AuthUiState (
++  val username: String = "",
++  val password: String = "",
++  val isLoading: Boolean = false
++)
+\ No newline at end of file

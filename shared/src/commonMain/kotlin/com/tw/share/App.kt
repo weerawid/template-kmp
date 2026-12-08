@@ -1,0 +1,30 @@
+package com.tw.share
+
+import androidx.compose.runtime.Composable
+import com.tw.appcommon.utils.theme.AppTheme
+import com.tw.share.ui.main.MainRoute
+import com.tw.share.di.coreModule
+import com.tw.share.di.appModule
+import com.tw.share.di.appDataModule
+import com.tw.share.di.platformModule
+import com.tw.share.di.featureModule
+import com.tw.share.ui.main.MainRouteScreen
+import org.koin.compose.KoinApplication
+import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.koinConfiguration
+
+@Composable
+fun App(config: KoinAppDeclaration? = null) {
+  KoinApplication(configuration = koinConfiguration(declaration = {
+    config?.invoke(this)
+    modules(
+      platformModule,
+      coreModule,
+      appModule,
+      appDataModule,
+      featureModule
+    )
+  }), content = {
+    AppTheme { MainRouteScreen() }
+  })
+}
