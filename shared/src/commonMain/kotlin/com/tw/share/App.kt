@@ -2,7 +2,6 @@ package com.tw.share
 
 import androidx.compose.runtime.Composable
 import com.tw.appcommon.utils.theme.AppTheme
-import com.tw.share.ui.main.MainRoute
 import com.tw.share.di.coreModule
 import com.tw.share.di.appModule
 import com.tw.share.di.appDataModule

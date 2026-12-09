@@ -1,7 +1,11 @@
 package com.tw.share.ui.main
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +21,7 @@ import com.tw.appcommon.compose.floating.FloatingActionButtonDragger
 import com.tw.appcommon.compose.navigator.AppNavigatorManager
 import com.tw.appcommon.compose.popup.AppNativePopup
 import com.tw.appcommon.compose.popup.AppNativePopupManager
+import com.tw.appcommon.compose.screen.AppFullScreenLoading
 import com.tw.appcommon.compose.toast.AppToast
 import com.tw.appcommon.compose.toast.AppToastManager
 import com.tw.appcommon.functional.permissions.notification.NotificationPermissionStatus
@@ -27,6 +32,7 @@ import com.tw.appcommon.utils.memory.UserPrefs
 import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.cornerRadius6
 import com.tw.appcommon.utils.theme.imageSize32
+import com.tw.features.home.ui.home.HomeRoute
 import com.tw.share.AppNavHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -47,6 +53,24 @@ fun MainRouteScreen() {
   val uiModel by vm.uiModel.collectAsStateWithLifecycle()
 
   LaunchedEffect(vm) { vm.initialize() }
+
+  LaunchedEffect(navigator.navigator) {
+    navigator.navigator.collect { nav ->
+      navController.navigate(
+        HomeRoute
+
+      )
+      when(nav) {
+        is AppNavigatorManager.NavCommand.Navigate -> navController.navigate(
+          route = nav.route,
+          navOptions = nav.navOption,
+          navigatorExtras = nav.navExtras
+        )
+        is AppNavigatorManager.NavCommand.Back -> navController.popBackStack()
+      }
+    }
+  }
+
 
   MainViewScreen(
     uiModel = uiModel,
@@ -83,7 +107,7 @@ fun MainViewScreen(
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     when (uiModel.uiState) {
       UiState.Initialize -> DisplaySplashScreen()
-      UiState.Loading -> DisplayFullScreenLoading()
+      UiState.Loading -> AppFullScreenLoading()
       UiState.Error -> DisplayFullScreenError(onClickTryAgainButton)
       UiState.Ready -> SetContentView(
         uiModel = uiModel,

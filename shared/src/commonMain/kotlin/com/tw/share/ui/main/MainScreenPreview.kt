@@ -1,6 +1,7 @@
 package com.tw.share.ui.main
 
 import androidx.compose.runtime.Composable
+import com.tw.appcommon.compose.screen.AppFullScreenLoading
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -9,4 +10,4 @@ fun PreviewMainSplash() = DisplaySplashScreen()
 
 @Composable
 @Preview
-fun PreviewMainLoading() = DisplayFullScreenLoading()
+fun PreviewMainLoading() = AppFullScreenLoading()

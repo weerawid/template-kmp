@@ -37,16 +37,6 @@ fun DisplayFullScreenError(
 }
 
 @Composable
-fun DisplayFullScreenLoading() {
-  Box(
-    modifier = Modifier.fillMaxSize(),
-    contentAlignment = Alignment.Center
-  ) {
-    CircularProgressIndicator()
-  }
-}
-
-@Composable
 fun DisplaySplashScreen() {
   Box(
     modifier = Modifier.fillMaxSize(),

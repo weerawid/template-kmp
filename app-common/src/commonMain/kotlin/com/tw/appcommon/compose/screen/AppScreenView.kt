@@ -1,7 +1,10 @@
 package com.tw.appcommon.compose.screen
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
@@ -22,6 +25,17 @@ fun AppBaseScreen(
 }
 
 @Composable
+fun AppFullScreenLoading() {
+  Box(
+    modifier = Modifier.fillMaxSize(),
+    contentAlignment = Alignment.Center
+  ) {
+    CircularProgressIndicator()
+  }
+}
+
+
+@Composable
 expect fun SetFullscreen(isWindowFullScreen: Boolean)
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -33,3 +47,4 @@ private fun SetBackPressHandler(
     onBackPressedListener?.invoke()
   }
 }
+
