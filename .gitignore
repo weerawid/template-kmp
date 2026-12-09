@@ -2,16 +2,7 @@
 .gradle
 /.kotlin
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/shelf/
-/.idea/misc.xml
-/.idea/codeStyles/Project.xml
-/.idea/artifacts/shared.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/
 .DS_Store
 build/
 /captures
