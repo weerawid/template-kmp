@@ -1,20 +1,35 @@
 package com.tw.features.home.ui.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tw.appcommon.compose.button.AppButton
 import com.tw.appcommon.compose.button.ButtonType
@@ -22,8 +37,24 @@ import com.tw.appcommon.compose.edittext.AppEditText
 import com.tw.appcommon.compose.edittext.EditTextPasswordModel
 import com.tw.appcommon.compose.text.AppText
 import com.tw.appcommon.resources.Res
-import com.tw.appcommon.resources.ic_noodle
-import com.tw.appcommon.utils.theme.*
+import com.tw.appcommon.resources.ic_store_logo
+import com.tw.appcommon.resources.img_hero_landing_login
+import com.tw.appcommon.utils.theme.GetThemeColor
+import com.tw.appcommon.utils.theme.colorBackgroundWhite
+import com.tw.appcommon.utils.theme.colorCocoa06
+import com.tw.appcommon.utils.theme.imageSize256
+import com.tw.appcommon.utils.theme.imageSize80
+import com.tw.appcommon.utils.theme.spacing10
+import com.tw.appcommon.utils.theme.spacing11
+import com.tw.appcommon.utils.theme.spacing3
+import com.tw.appcommon.utils.theme.spacing4
+import com.tw.appcommon.utils.theme.spacing5
+import com.tw.appcommon.utils.theme.spacing6
+import com.tw.appcommon.utils.theme.spacing7
+import com.tw.appcommon.utils.theme.spacing8
+import com.tw.appcommon.utils.theme.textSizeBody
+import com.tw.appcommon.utils.theme.textSizeH1
+import com.tw.appcommon.utils.theme.textSizeSmall
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,59 +87,94 @@ fun AuthScreenView(
 ) {
   val colors = GetThemeColor()
   val focusManager = LocalFocusManager.current
+  val overlap = spacing5
 
-  Box(
+  Column(
     modifier = Modifier
-    .fillMaxSize()
-    .background(colors.background)
+      .fillMaxSize()
+      .navigationBarsPadding()
+      .imePadding()
+      .background(colorBackgroundWhite)
+      .pointerInput(focusManager) {
+        detectTapGestures(onTap = { focusManager.clearFocus() })
+      }
+      .verticalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(-overlap)
   ) {
+    AuthHeroSection(overlap)
+    AuthFormSection(
+      state = state,
+      onUsernameChange = onUsernameChange,
+      onPasswordChange = onPasswordChange,
+      onSignIn = onSignIn,
+      onForgotPassword = onForgotPassword
+    )
+  }
+}
+
+@Composable
+private fun AuthHeroSection(overlap: Dp) {
+  Box(
+    modifier = Modifier.fillMaxWidth(),
+    contentAlignment = Alignment.BottomCenter
+  ) {
+    Image(
+      painter = painterResource(Res.drawable.img_hero_landing_login),
+      contentDescription = null,
+      contentScale = ContentScale.Crop,
+      modifier = Modifier.fillMaxWidth().height(imageSize256)
+    )
     Column(
       modifier = Modifier
-        .statusBarsPadding()
-        .fillMaxSize()
-        .clickable(
-          interactionSource = remember { MutableInteractionSource() },
-          indication = null,
-          onClick = { focusManager.clearFocus() },
-        )
-        .padding(horizontal = spacing5),
-      verticalArrangement = Arrangement.Top,
+        .padding(bottom = overlap + spacing3),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(spacing4)
     ) {
-      Row(
-        modifier = Modifier.padding(top = spacing6),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(
-          painter = painterResource(Res.drawable.ic_noodle),
-          contentDescription = ""
-        )
-        AppText(
-          text = state.info.applicationName,
-          modifier = Modifier.padding(start = spacing3),
-          color = colors.onSurface,
-          fontSize = textSizeH1,
-          fontWeight = FontWeight.Bold,
-          letterSpacing = (-2).sp
-        )
-      }
+      Icon(
+        modifier = Modifier.size(imageSize80),
+        painter = painterResource(Res.drawable.ic_store_logo),
+        contentDescription = null,
+        tint = colorCocoa06
+      )
+    }
+  }
+}
 
+@Composable
+private fun AuthFormSection(
+  state: AuthUiModel,
+  onUsernameChange: (String) -> Unit,
+  onPasswordChange: (String) -> Unit,
+  onSignIn: () -> Unit,
+  onForgotPassword: () -> Unit,
+) {
+  val colors = GetThemeColor()
+
+  Column(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = spacing6)
+      .padding(bottom = spacing5),
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    ProvideTextStyle(LocalTextStyle.current.copy(textAlign = TextAlign.Center)) {
       AppText(
-        text = state.label.labelHeaderTitle,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing10),
-        color = colors.onSurface,
+        text = "Store",
         fontSize = textSizeH1,
         fontWeight = FontWeight.Bold,
-        lineHeight = 0.5f,
+        color = colorCocoa06
       )
+
       AppText(
-        text = state.label.labelHeaderDesc,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing4),
-        color = colors.onSurfaceVariant,
-        fontSize = textSizeBody,
+        text = "ช้อปง่าย ส่งไว มั่นใจทุกคำสั่งซื้อ",
+        color = colors.onSurface
       )
+    }
 
-      HorizontalDivider(modifier = Modifier.padding(top = spacing7))
-
+    Column (
+      modifier = Modifier
+        .padding(top = spacing11)
+    ) {
       AppEditText(
         value = state.input.username,
         onValueChange = onUsernameChange,
@@ -125,19 +191,20 @@ fun AuthScreenView(
           hidePasswordLabel = state.label.labelHidePassword,
         ),
       )
-      AppButton(
-        label = state.label.labelForgotPassword,
-        modifier = Modifier.align(Alignment.End).padding(top = spacing3),
-        type = ButtonType.TEXT,
-        fontSize = textSizeSmall,
-        onClick = onForgotPassword,
-      )
-      AppButton(
-        label = state.label.labelSignInButton,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing4),
-        onClick = onSignIn,
-      )
     }
+
+    AppButton(
+      label = state.label.labelForgotPassword,
+      modifier = Modifier.align(Alignment.End).padding(top = spacing3),
+      type = ButtonType.TEXT,
+      fontSize = textSizeSmall,
+      onClick = onForgotPassword,
+    )
+    AppButton(
+      label = state.label.labelSignInButton,
+      modifier = Modifier.fillMaxWidth().padding(top = spacing4),
+      onClick = onSignIn,
+    )
   }
 }
 

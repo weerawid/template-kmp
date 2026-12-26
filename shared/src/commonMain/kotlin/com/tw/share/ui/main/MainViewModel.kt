@@ -26,21 +26,7 @@ class MainViewModel(
   fun initialize() {
     appSession.applicationName.value.set(deviceInfo.getAppName())
 
-    fetchLocalize()
-  }
-
-  private fun fetchLocalize() {
-    if (fetchJob?.isActive == true) return
-
-    _uiModel.value = MainUiModel(UiState.Loading)
-    fetchJob = viewModelScope.launch {
-      fetchLocalizeUseCase.build()
-        .catch { _uiModel.value = MainUiModel(UiState.Error) }
-        .collect { localize ->
-          Localize.setSession(localize)
-          _uiModel.value = MainUiModel(UiState.Ready)
-        }
-    }
+    _uiModel.value = MainUiModel(UiState.Ready)
   }
 }
 

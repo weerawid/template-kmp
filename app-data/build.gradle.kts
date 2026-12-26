@@ -34,6 +34,8 @@ kotlin {
       implementation(project(":app-common"))
       implementation(project(":app-domain"))
 
+      implementation(libs.compose.resources)
+
       implementation(libs.coroutines.core)
       implementation(libs.ktor.core)
       implementation(libs.ktor.negotiation)

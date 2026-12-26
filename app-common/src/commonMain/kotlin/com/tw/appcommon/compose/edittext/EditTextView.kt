@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -53,6 +54,7 @@ fun AppEditText(
 					}
 				}
 				.fillMaxWidth(),
+			readOnly = LocalInspectionMode.current,
 			label = {
 				label.takeIf { fixLabel.not() }?.let {
 				 Text(text = it, color = colorTextBlack)
