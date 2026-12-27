@@ -1,20 +1,19 @@
 name: Android CI
 
+# เมื่อ push เข้า main ให้ทดสอบและแจก APK ส่วน PR ที่ส่งเข้า main ให้ทดสอบและสร้าง APK เท่านั้น
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  # เมื่อกด Run workflow ให้เลือกได้ว่าจะแจก APK หรือไม่
   workflow_dispatch:
     inputs:
+      # แจกเฉพาะเมื่อ build ผ่านบน main และเป็นการ push หรือกด Run workflow พร้อมเลือก distribute
       distribute:
         description: Send the APK to Firebase testers (main only)
         type: boolean
         default: false
-      tester_groups:
-        description: 'Firebase group aliases (e.g. localtest). Defaults to FIREBASE_TESTER_GROUP or localtest.'
-        type: string
-        required: false
 
 permissions:
   contents: read
@@ -24,17 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      # ใช้ JDK 21 ตามที่โปรเจกต์กำหนด และเก็บแคช Gradle ไว้ใช้ในรอบถัดไป
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      # สำหรับ compileSdk 37 ชื่อแพ็กเกจใน Android SDK คือ platforms;android-37.0
       - name: Install Android SDK platform
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-37.0'
 
-      # Use the same Android debug key across Firebase releases.
+      # ใช้คีย์เดิมเซ็น APK ที่แจกผ่าน Firebase เพื่อให้ติดตั้งทับรุ่นก่อนหน้าได้
+      # เก็บไฟล์ debug.keystore ที่แปลงเป็น Base64 ใน GitHub Secret ชื่อ DEBUG_KEYSTORE_BASE64
       - name: Restore distribution debug keystore
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.distribute)
         env:
@@ -44,6 +46,7 @@ jobs:
           mkdir -p ~/.android
           printf '%s' "$DEBUG_KEYSTORE" | base64 --decode > ~/.android/debug.keystore
 
+      # ใช้ Unix timestamp หน่วยวินาทีเป็น versionCode เฉพาะบน runner โดยคง versionName เดิม
       - name: Set APK version from build time
         run: |
           now=$(date +%s)
@@ -51,9 +54,11 @@ jobs:
                  -e "/^app[.]versions[.]name=/s/$//" android-versions.properties
           grep '^app[.]versions[.]' android-versions.properties
 
+      # ถ้า unit test หรือการสร้าง APK ล้มเหลว GitHub จะข้ามขั้นตอนแจกแอป
       - name: Test and build devDebug
         run: ./gradlew :app:testDevDebugUnitTest :app:assembleDevDebug --console=plain
 
+      # เก็บ APK ไว้ดาวน์โหลดจาก GitHub ได้ 7 วัน และส่งไฟล์เดียวกันให้ job distribute
       - uses: actions/upload-artifact@v6
         with:
           name: app-dev-debug
@@ -67,27 +72,50 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # อนุญาตให้ job นี้ขอ OIDC token จาก GitHub เพื่อยืนยันตัวตนกับ Google Cloud
       id-token: write
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      # ดึง APK ที่เซ็นแล้วจาก job build มาไว้ในโฟลเดอร์ apk บน runner เครื่องใหม่
       - uses: actions/download-artifact@v7
         with:
           name: app-dev-debug
           path: apk
+      # ใช้ Node.js 22 สำหรับรัน Firebase CLI
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - run: npm install --global firebase-tools
+      # ตรวจว่าตั้งค่าครบใน GitHub Actions Variables หรือ Secrets โดยแสดงเฉพาะชื่อค่าที่ขาด
+      - name: Check Firebase distribution settings
+        env:
+          HAS_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' || secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+          HAS_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT != '' || secrets.GCP_SERVICE_ACCOUNT != '' }}
+          HAS_APP: ${{ vars.FIREBASE_APP_ID != '' || secrets.FIREBASE_APP_ID != '' }}
+        run: |
+          missing=0
+          for pair in "GCP_WORKLOAD_IDENTITY_PROVIDER:$HAS_PROVIDER" "GCP_SERVICE_ACCOUNT:$HAS_ACCOUNT" "FIREBASE_APP_ID:$HAS_APP"; do
+            if [[ "${pair#*:}" != true ]]; then
+              echo "::error::Set ${pair%:*} in GitHub Actions repository variables or secrets."
+              missing=1
+            fi
+          done
+          exit "$missing"
+      # ใช้ Workload Identity Federation เพื่อขอสิทธิ์ชั่วคราวโดยไม่เก็บไฟล์คีย์ JSON
+      # GCP_WORKLOAD_IDENTITY_PROVIDER คือชื่อเต็มของ Provider ใน Google Cloud
+      # GCP_SERVICE_ACCOUNT คืออีเมลบัญชีที่มีสิทธิ์แจกแอปผ่าน Firebase
       - uses: google-github-actions/auth@v3
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT || secrets.GCP_SERVICE_ACCOUNT }}
+      # FIREBASE_APP_ID คือ App ID ใน Firebase ของ com.tw.apptemplate.dev
+      # เมื่อ push จะแจกให้ localtest เสมอ เมื่อสั่งเองจะใช้ FIREBASE_TESTER_GROUP หรือ localtest
       - name: Send APK to Firebase App Distribution
         env:
-          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
-          GROUPS_ALIAS: ${{ github.event_name == 'push' && 'localtest' || inputs.tester_groups || vars.FIREBASE_TESTER_GROUP || 'localtest' }}
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID || secrets.FIREBASE_APP_ID }}
+          GROUPS_ALIAS: ${{ github.event_name == 'push' && 'localtest' || vars.FIREBASE_TESTER_GROUP || 'localtest' }}
         run: |
           firebase appdistribution:distribute apk/app-dev-debug.apk \
             --app "${FIREBASE_APP_ID:?Missing Firebase App ID}" \
