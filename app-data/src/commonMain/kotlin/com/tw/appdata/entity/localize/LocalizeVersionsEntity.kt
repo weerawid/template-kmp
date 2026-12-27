@@ -17,7 +17,7 @@ data class LocalizeVersionsEntity(
 
 fun List<LocalizeVersionsEntity>.toModel(): LocalizeVersionsModel {
   return LocalizeVersionsModel(
-    lastUpdateAt = this.maxBy { it.lastCheckedAt }.lastCheckedAt,
+    lastUpdated = this.maxBy { it.lastCheckedAt }.lastCheckedAt,
     localize = this.map { l ->
       LocalizeLanguageVersionModel(
         languageCode = l.locale,

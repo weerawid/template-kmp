@@ -1,9 +1,7 @@
-package com.tw.features.home.ui.auth
+package com.tw.features.home.ui.signup
 
 import com.tw.appcommon.common.base.BaseRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AuthRoute(
-  val userHash: String?
-): BaseRoute()
+data object SignUpRoute: BaseRoute()

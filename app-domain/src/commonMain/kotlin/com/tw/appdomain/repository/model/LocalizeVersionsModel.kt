@@ -3,7 +3,7 @@ package com.tw.appdomain.repository.model
 import kotlin.time.Instant
 
 data class LocalizeVersionsModel(
-  val lastUpdateAt: Instant,
+  val lastUpdated: Instant,
   val localize: List<LocalizeLanguageVersionModel>
 )
 

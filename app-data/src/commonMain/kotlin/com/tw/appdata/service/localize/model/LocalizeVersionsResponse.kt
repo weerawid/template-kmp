@@ -9,13 +9,13 @@ import kotlin.time.Instant
 
 @Serializable
 data class LocalizeVersionsResponse(
-  @SerialName("lastUpdateAt") val lastUpdateAt: Instant,
+  @SerialName("lastUpdated") val lastUpdated: Instant,
   @SerialName("localize") val localize: List<LocalizeLanguageVersion>
 )
 
 @Serializable
 data class LocalizeLanguageVersion(
-  @SerialName("language_code") val languageCode: String,
+  @SerialName("languageCode") val languageCode: String,
   @SerialName("version") val version: Long
 )
 
@@ -24,7 +24,7 @@ fun LocalizePackResponse.toResult() = LocalizePackModel(
   locale = locale,
   version = version,
   checksum = checksum,
-  lastUpdateAt = lastUpdateAt,
+  lastUpdated = lastUpdated,
   localizeList = localizeList.map { it.toResult() }
 )
 

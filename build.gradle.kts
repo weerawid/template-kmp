@@ -12,4 +12,5 @@ plugins {
   alias(libs.plugins.room) apply false
   alias(libs.plugins.jetbrains.kotlin.jvm) apply false
   alias(libs.plugins.konfig) apply false
+  alias(libs.plugins.google.service) apply false
 }

@@ -2,6 +2,7 @@ package com.tw.appcommon.common.base
 
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.tw.appcommon.compose.alert.AppAlertManager
 import com.tw.appcommon.compose.navigator.AppNavigatorManager
 import com.tw.appcommon.compose.popup.AppNativePopupManager
@@ -11,6 +12,7 @@ import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivityListener
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -21,6 +23,12 @@ abstract class BaseViewModel: ViewModel(), KoinComponent {
 	val alertManager: AppAlertManager by inject()
 	val nativePopupManager: AppNativePopupManager by inject()
 	val navigator: AppNavigatorManager by inject()
+
+	fun navigateBack() {
+		viewModelScope.launch {
+			navigator.back()
+		}
+	}
 
 	fun shortToast(message: String) {
 		showToast(
@@ -37,18 +45,14 @@ abstract class BaseViewModel: ViewModel(), KoinComponent {
 	}
 
 	fun networkConnectivityListener(network: NetworkConnectivity) = callbackFlow {
-        val listener = object : NetworkConnectivityListener {
-            override fun onConnectedListener() { trySend(true) }
-            override fun onDisconnectedListener() { trySend(false) }
-        }
-        network.setNetworkConnectivityListener(listener)
-        network.startListener()
-        awaitClose { network.stopListener() }
-    }
-
-	/**
-	 * Private Function
-	 */
+		val listener = object : NetworkConnectivityListener {
+				override fun onConnectedListener() { trySend(true) }
+				override fun onDisconnectedListener() { trySend(false) }
+		}
+		network.setNetworkConnectivityListener(listener)
+		network.startListener()
+		awaitClose { network.stopListener() }
+	}
 
 	fun showNativePopup(
 		header: String,
@@ -98,6 +102,10 @@ abstract class BaseViewModel: ViewModel(), KoinComponent {
 			backgroundColor = backgroundColor
 		)
 	}
+
+	/**
+	 * Private Function
+	 */
 
 	private fun showToast(message: String, toastType: Int) {
 		val toastCountdownTime = when (toastType) {

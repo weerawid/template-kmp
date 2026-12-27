@@ -59,7 +59,6 @@ kotlin {
       implementation(libs.coroutines.core)
     }
     androidMain.dependencies {
-      implementation(libs.compose.preview)
       implementation(libs.androidx.activity.compose)
       implementation(libs.androidx.lifecycle.viewmodel)
       implementation(libs.androidx.core)
@@ -70,6 +69,10 @@ kotlin {
       implementation(libs.coroutines.test)
     }
   }
+}
+
+dependencies {
+  add("androidRuntimeClasspath", libs.compose.ui.tooling)
 }
 
 compose.resources {

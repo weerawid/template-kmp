@@ -32,7 +32,6 @@ import com.tw.appcommon.utils.memory.UserPrefs
 import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.cornerRadius6
 import com.tw.appcommon.utils.theme.imageSize32
-import com.tw.features.home.ui.home.HomeRoute
 import com.tw.share.AppNavHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -56,10 +55,6 @@ fun MainRouteScreen() {
 
   LaunchedEffect(navigator.navigator) {
     navigator.navigator.collect { nav ->
-      navController.navigate(
-        HomeRoute
-
-      )
       when(nav) {
         is AppNavigatorManager.NavCommand.Navigate -> navController.navigate(
           route = nav.route,

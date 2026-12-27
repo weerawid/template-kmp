@@ -9,7 +9,7 @@ object Localize {
   private var localize: LocalizePackModel? = null
 
   suspend fun get(key: String): String {
-    val localizePack = localize?.localizeList?.first { it.key == key }?.value
+    val localizePack = localize?.localizeList?.firstOrNull { it.key == key }?.value
     val resourcePack = Res.allStringResources[key]?.let { getString(it) }
     return localizePack ?: resourcePack ?: key
   }

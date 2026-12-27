@@ -62,10 +62,18 @@ class LocalizeRepositoryImpl(
       activeLocalize(locale)
     ){ Pair(it[0] as LocalizeLanguageVersionModel?, it[1] as LocalizeActiveResponse?) }
       .map { (remote, active) ->
-        val local = localizeVersionsDao.getLocaleVersions(locale)
-        val shouldUpdate = local == null || remote == null || remote.version != local.versions
+        var local = localizeVersionsDao.getLocaleVersions(locale)
+        val shouldUpdate = local == null || remote == null || remote.version > local.versions
+        val shouldReset = local == null || remote == null || remote.version < local.versions
 
-        val result = if (shouldUpdate) {
+        val result = if (shouldUpdate || shouldReset) {
+          if (shouldReset) {
+            local = null
+
+            localizeVersionsDao.truncateTable()
+            localizePackDao.truncateTable()
+          }
+
           val request = LocalizePackRequest(locale = locale, local?.checksum)
           val localizeModel = services.getLocalizePack(request).toResult()
           val localizeEntity = localizeModel.toEntity()
@@ -74,7 +82,7 @@ class LocalizeRepositoryImpl(
             locale = locale,
             versions = remote?.version ?: 0,
             checksum = localizeModel.checksum,
-            lastCheckedAt = localizeModel.lastUpdateAt
+            lastCheckedAt = localizeModel.lastUpdated
           )
 
           localizeVersionsDao.upsert(localizeVersion)

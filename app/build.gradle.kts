@@ -10,6 +10,7 @@ val devProps = Properties().apply {
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.google.service)
 }
 
 android {
@@ -62,6 +63,7 @@ dependencies {
   implementation(project(":app-data"))
   implementation(project(":shared"))
   implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.junit.ktx)
   implementation(libs.lifecycle.compose)
   implementation(libs.androidx.lifecycle.compose)
   implementation(libs.androidx.core)
@@ -77,6 +79,11 @@ dependencies {
   implementation(libs.compose.runtime)
   implementation(libs.compose.material3)
   implementation(libs.ktor.okhttp)
+
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.analytics)
+
+  testImplementation(libs.junit4)
 
 //  implementation(project(":app-common"))
 //  implementation(project(":app-domain"))

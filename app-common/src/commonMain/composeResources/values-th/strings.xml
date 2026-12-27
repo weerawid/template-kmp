@@ -1,15 +1,15 @@
 <resources>
     <string name="app_name" />
 
-    <string name="auth_screen_action_forgot_password">ลืมรหัสผ่าน</string>
-    <string name="auth_screen_action_sign_in">เข้าสู่ระบบ</string>
-    <string name="auth_screen_header_desc">เข้าสู่ระบบ แล้วไปต่อจากที่คุณค้างไว้</string>
-    <string name="auth_screen_header_title">ยินดีต้อนรับ\nเริ่มต้นใช้งานไปด้วยกัน</string>
-    <string name="auth_screen_hide_password">ซ่อนรหัสผ่าน</string>
-    <string name="auth_screen_hint_credentials">ใช้ชื่อผู้ใช้และรหัสผ่านของบัญชีคุณ</string>
-    <string name="auth_screen_label_pass">รหัสผ่าน</string>
-    <string name="auth_screen_label_user">ชื่อผู้ใช้</string>
-    <string name="auth_screen_show_password">แสดงรหัสผ่าน</string>
+    <string name="sign_in_screen_action_forgot_password">ลืมรหัสผ่าน</string>
+    <string name="sign_in_screen_action_sign_in">เข้าสู่ระบบ</string>
+    <string name="sign_in_screen_header_desc">เข้าสู่ระบบ แล้วไปต่อจากที่คุณค้างไว้</string>
+    <string name="sign_in_screen_header_title">ยินดีต้อนรับ\nเริ่มต้นใช้งานไปด้วยกัน</string>
+    <string name="sign_in_screen_hide_password">ซ่อนรหัสผ่าน</string>
+    <string name="sign_in_screen_hint_credentials">ใช้ชื่อผู้ใช้และรหัสผ่านของบัญชีคุณ</string>
+    <string name="sign_in_screen_label_pass">รหัสผ่าน</string>
+    <string name="sign_in_screen_label_user">ชื่อผู้ใช้</string>
+    <string name="sign_in_screen_show_password">แสดงรหัสผ่าน</string>
     <string name="common_hide">ซ่อน</string>
     <string name="common_show">แสดง</string>
 </resources>

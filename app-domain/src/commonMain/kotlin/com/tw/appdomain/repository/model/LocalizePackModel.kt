@@ -6,7 +6,7 @@ data class LocalizePackModel(
   val locale: String,
   val version: Long,
   val checksum: String,
-  val lastUpdateAt: Instant,
+  val lastUpdated: Instant,
   val localizeList: List<LocalizeDataModel>,
 )
 data class LocalizeDataModel(

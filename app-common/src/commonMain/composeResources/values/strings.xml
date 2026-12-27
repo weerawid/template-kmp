@@ -1,15 +1,15 @@
 <resources>
     <string name="app_name" />
 
-    <string name="auth_screen_action_forgot_password">Forgot password?</string>
-    <string name="auth_screen_action_sign_in">Sign in</string>
-    <string name="auth_screen_header_desc">Sign in to get started.</string>
-    <string name="auth_screen_header_title">Welcome.\nLet’s get started together.</string>
-    <string name="auth_screen_hide_password">Hide password</string>
-    <string name="auth_screen_hint_credentials">Use your account username and password.</string>
-    <string name="auth_screen_label_pass">Password</string>
-    <string name="auth_screen_label_user">Username</string>
-    <string name="auth_screen_show_password">Show password</string>
+    <string name="sign_in_screen_action_forgot_password">Forgot password?</string>
+    <string name="sign_in_screen_action_sign_in">Sign in</string>
+    <string name="sign_in_screen_header_desc">Sign in to get started.</string>
+    <string name="sign_in_screen_header_title">Welcome.\nLet’s get started together.</string>
+    <string name="sign_in_screen_hide_password">Hide password</string>
+    <string name="sign_in_screen_hint_credentials">Use your account username and password.</string>
+    <string name="sign_in_screen_label_pass">Password</string>
+    <string name="sign_in_screen_label_user">Username</string>
+    <string name="sign_in_screen_show_password">Show password</string>
     <string name="common_hide">Hide</string>
     <string name="common_show">Show</string>
 </resources>

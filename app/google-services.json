@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "737663297129",
+    "project_id": "template-kmp-878d4",
+    "storage_bucket": "template-kmp-878d4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:737663297129:android:19d3c8064d8a5d7e3764f8",
+        "android_client_info": {
+          "package_name": "com.tw.apptemplate.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWSziORGZoOouuyPP0i-AA0bnq4c3Eaco"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,9 +1,12 @@
 package com.tw.appcommon.compose.text
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -12,7 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.*
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,11 +82,13 @@ fun AppText(
 	}
 }
 
-@OptIn(ExperimentalTextApi::class)
+/** Maps each link label to its tag and calls onClick(tag, label). */
 @Composable
-fun CommonHyperLink(
+fun AppHyperLink(
+	modifier: Modifier = Modifier,
 	text: String,
 	tags: Map<String, String>,
+	color: Color = LocalContentColor.current,
 	fontSize: TextUnit = textSizeBody,
 	fontSizeHyperLink: TextUnit = textSizeBody,
 	fontWeight: FontWeight = FontWeight.Normal,
@@ -89,43 +97,38 @@ fun CommonHyperLink(
 ) {
 	val colorScheme = GetThemeColor()
 
+	val linkStyle = SpanStyle(
+		fontSize = fontSizeHyperLink,
+		fontWeight = fontWeightHyperLink,
+		color = colorScheme.getThemeColor().info,
+		textDecoration = TextDecoration.Underline
+	)
 	val annotation = buildAnnotatedString {
-		var startIdx = 0
-		for (t in tags) {
-			val startTag = text.indexOf(t.key, startIdx, true)
-			val lastTag = startTag + t.key.length
-			if (startIdx < startTag) append(text.subSequence(startIdx, startTag))
-			pushStringAnnotation(tag = t.key, annotation = t.value).also { index ->
-				withStyle(
-					style = SpanStyle(
-						fontSize = fontSizeHyperLink,
-						fontWeight = fontWeightHyperLink,
-						color = colorScheme.getThemeColor().info,
-						textDecoration = TextDecoration.Underline
-					)
-				) {
-					append(t.key)
-				}
-				pop(index)
+		append(text)
+		for ((label, tag) in tags) {
+			if (label.isBlank()) continue
+			val start = text.indexOf(label, ignoreCase = true)
+			if (start < 0) continue
+
+			val end = start + label.length
+			addStyle(linkStyle, start, end)
+			if (onClick != null) {
+				addLink(LinkAnnotation.Clickable(tag) { onClick(tag, label) }, start, end)
 			}
-			startIdx = lastTag
 		}
-		if (startIdx < text.length) append(text.subSequence(startIdx, text.length))
 	}
 
-	ClickableText(
+	Text(
 		text = annotation,
-		style = TextStyle(
-			color = colorTextBlack orDark colorTextLight,
-			fontSize = fontSize,
-			fontWeight = fontWeight,
-			fontFamily = AppFont,
-		)
-	) {
-		annotation.getStringAnnotations(it, it).firstOrNull()?.also { anno ->
-			onClick?.invoke(anno.tag, anno.item)
-		}
-	}
+		modifier = modifier,
+		color = color,
+		fontSize = fontSize,
+		fontFamily = AppFont,
+		style = TextStyle.Default,
+		softWrap = true,
+		overflow = TextOverflow.Clip,
+		maxLines = Int.MAX_VALUE,
+	)
 }
 
 @Composable
@@ -182,12 +185,12 @@ fun textMultiLinePreview() {
 @Composable
 @Preview(showBackground = true)
 fun hyperlinkPreview() {
-	val text = "AAABBBCCCDDDEEEFFF"
+	val text = "AAA   BBBCCDDDEEEFFF"
 	val tags = mapOf(
 		"BBBCC" to "1",
 		"DEEE" to "2"
 	)
-	CommonHyperLink(
+	AppHyperLink(
 		text = text,
 		tags = tags
 	)

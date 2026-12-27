@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -17,15 +18,24 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.tw.appcommon.compose.text.AppText
+import com.tw.appcommon.resources.Res
+import com.tw.appcommon.resources.ic_shared
 import com.tw.appcommon.utils.ExtensionUtils.orDark
 import com.tw.appcommon.utils.theme.GetThemeColor
 import com.tw.appcommon.utils.theme.colorTextBlack
 import com.tw.appcommon.utils.theme.colorTextLight
 import com.tw.appcommon.utils.theme.colorTextPlaceholder
 import com.tw.appcommon.utils.theme.cornerRadius3
+import com.tw.appcommon.utils.theme.imageSize128
+import com.tw.appcommon.utils.theme.imageSize16
+import com.tw.appcommon.utils.theme.imageSize24
+import com.tw.appcommon.utils.theme.imageSize32
 import com.tw.appcommon.utils.theme.spacing2
+import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacing5
 import com.tw.appcommon.utils.theme.textSizeSmall
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -37,6 +47,8 @@ fun AppEditText(
 	enabled: Boolean = true,
 	fixLabel: Boolean = false,
 	fixLabelColor: Color = colorTextBlack orDark colorTextLight,
+	drawableStart: DrawableResource? = null,
+	drawableEnd: DrawableResource? = null,
 	password: EditTextPasswordModel? = null,
 	onValueChange: ((String)->Unit) = { /* nothing */ }
 ) {
@@ -57,7 +69,7 @@ fun AppEditText(
 			readOnly = LocalInspectionMode.current,
 			label = {
 				label.takeIf { fixLabel.not() }?.let {
-				 Text(text = it, color = colorTextBlack)
+				 AppText(text = it, color = colorTextBlack)
 				}
 			},
 			placeholder = { placeholder?.let{ Text(text = placeholder, color = colorTextPlaceholder) } },
@@ -73,18 +85,55 @@ fun AppEditText(
 			),
 			singleLine = true,
 			suffix = {
-				password?.let {
-					Text(
-            text = if (isMark) password.showPasswordLabel else password.hidePasswordLabel,
-						fontSize = textSizeSmall,
-						fontStyle = FontStyle.Normal,
-						modifier = Modifier.clickable {
-							isMark = !isMark
-						},
-						color = colorScheme.primary
-          )
+				when {
+					password?.showPasswordDrawable != null && password.hidePasswordDrawable != null -> {
+						Icon(
+							modifier = Modifier
+								.clickable {
+									isMark = !isMark
+								}
+								.padding(end = spacing2)
+								.height(imageSize24)
+								.width(imageSize24),
+							painter = painterResource(if (isMark) password.showPasswordDrawable else password.hidePasswordDrawable),
+							contentDescription = ""
+						)
+					}
+
+					password != null && password.showPasswordLabel.isNotEmpty() && password.hidePasswordLabel.isNotEmpty() -> {
+						AppText(
+							text = if (isMark) password.showPasswordLabel else password.hidePasswordLabel,
+							fontSize = textSizeSmall,
+							modifier = Modifier.clickable {
+								isMark = !isMark
+							},
+							color = colorScheme.primary
+						)
+					}
+
+					drawableEnd != null -> {
+						Icon(
+							modifier = Modifier
+								.padding(end = spacing2)
+								.height(imageSize24)
+								.width(imageSize24),
+							painter = painterResource(drawableEnd),
+							contentDescription = ""
+						)
+					}
 				}
 			},
+			leadingIcon = if (drawableStart != null) {
+				{
+					Icon(
+						modifier = Modifier
+							.height(imageSize24)
+							.width(imageSize24),
+						painter = painterResource(drawableStart),
+						contentDescription = ""
+					)
+				}
+			} else null,
 			shape = RoundedCornerShape(cornerRadius3),
 			visualTransformation = if (isMark) {
 				PasswordVisualTransformation('\u2022')

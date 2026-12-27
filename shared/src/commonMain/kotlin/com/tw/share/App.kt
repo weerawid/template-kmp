@@ -1,6 +1,7 @@
 package com.tw.share
 
 import androidx.compose.runtime.Composable
+import com.tw.appcommon.utils.theme.AppStatusBarHost
 import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.share.di.coreModule
 import com.tw.share.di.appModule
@@ -24,6 +25,8 @@ fun App(config: KoinAppDeclaration? = null) {
       featureModule
     )
   }), content = {
-    AppTheme { MainRouteScreen() }
+    AppTheme {
+      AppStatusBarHost { MainRouteScreen() }
+    }
   })
 }

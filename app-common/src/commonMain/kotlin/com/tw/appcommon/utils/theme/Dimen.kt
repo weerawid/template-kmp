@@ -33,6 +33,7 @@ val spacing11 = 64.dp
 val spacing128 = 128.dp
 val spacing256 = 256.dp
 
+val imageSize16 = 16.dp
 val imageSize24 = 24.dp
 val imageSize32 = 32.dp
 val imageSize40 = 40.dp

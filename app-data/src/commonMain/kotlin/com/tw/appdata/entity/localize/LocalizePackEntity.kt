@@ -22,7 +22,7 @@ fun List<LocalizePackEntity>.toModel(versionEntity: LocalizeVersionsEntity? = nu
     locale = versionEntity?.locale ?: LanguageEnum.TH.code,
     version = versionEntity?.versions ?: 0,
     checksum = versionEntity?.checksum.orEmpty(),
-    lastUpdateAt = versionEntity?.lastCheckedAt ?: Clock.System.now(),
+    lastUpdated = versionEntity?.lastCheckedAt ?: Clock.System.now(),
     localizeList = this.map {
       LocalizeDataModel(
         key = it.localizeKey,

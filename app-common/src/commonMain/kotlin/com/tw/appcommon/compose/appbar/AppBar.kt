@@ -8,8 +8,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.tw.appcommon.compose.text.AppText
 import com.tw.appcommon.resources.Res
-import com.tw.appcommon.resources.ic_left_arrow
+import com.tw.appcommon.resources.ic_chevron_back
+import com.tw.appcommon.utils.extensions.invert
+import com.tw.appcommon.utils.theme.AppStatusBar
 import com.tw.appcommon.utils.theme.GetThemeColor
+import com.tw.appcommon.utils.theme.colorBlack01
+import com.tw.appcommon.utils.theme.colorIvory03
 import com.tw.appcommon.utils.theme.spacing2
 import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacingNull
@@ -30,11 +34,12 @@ enum class AppBarType {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CommonAppBar(
-  title: String,
+fun AppToolsBar(
+  title: String = "",
   appBarType: AppBarType = AppBarType.NONE,
   leading: @Composable (()-> Unit)? = null,
   leadingIcon: DrawableResource? = null,
+  leadingColor: Color? = null,
   containerColor: Color? = null,
   scrolledContainerColor: Color? = null,
   navigationIconContentColor: Color? = null,
@@ -43,12 +48,15 @@ fun CommonAppBar(
   onClickLeadingButton: (() -> Unit)? = null
 ) {
   val colorScheme = GetThemeColor()
+  val appContainerColor = containerColor ?: colorScheme.primary
+
+  AppStatusBar(appContainerColor)
 
   TopAppBar(
     title = { AppText(text = title) },
     colors = TopAppBarColors(
-      containerColor = containerColor ?: colorScheme.primary,
-      scrolledContainerColor = scrolledContainerColor ?: containerColor ?: colorScheme.primary,
+      containerColor = appContainerColor,
+      scrolledContainerColor = scrolledContainerColor ?: appContainerColor,
       navigationIconContentColor = navigationIconContentColor ?: titleContentColor ?: colorScheme.onPrimary,
       titleContentColor = titleContentColor ?: colorScheme.onPrimary,
       actionIconContentColor = actionIconContentColor ?: titleContentColor ?: colorScheme.onPrimary
@@ -62,10 +70,17 @@ fun CommonAppBar(
         } ?: Box(
           modifier = Modifier.padding(spacing2, spacingNull),
         ) {
-          IconButton(onClick = { onClickLeadingButton?.invoke() }) {
+          IconButton(
+            colors = IconButtonDefaults.iconButtonColors(
+              containerColor = Color.Transparent,
+              disabledContainerColor = Color.Transparent
+            ),
+            onClick = { onClickLeadingButton?.invoke() }
+          ) {
             Icon(
-              painter = painterResource(leadingIcon ?: Res.drawable.ic_left_arrow),
-              contentDescription = "Back"
+              painter = painterResource(leadingIcon ?: Res.drawable.ic_chevron_back),
+              contentDescription = "Back",
+              tint = leadingColor ?: containerColor?.invert() ?: leadingColor ?: colorIvory03
             )
           }
         }
@@ -77,7 +92,7 @@ fun CommonAppBar(
 @Composable
 @Preview(showBackground = true)
 fun Preview() {
-  CommonAppBar(
+  AppToolsBar(
     title = "Test",
     appBarType = AppBarType.LEADING,
 //    leadingIcon = R.drawable.ic_left_arrow,

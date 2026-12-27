@@ -1,11 +1,13 @@
 package com.tw.features.home
 
-import com.tw.features.home.ui.auth.AuthViewModel
+import com.tw.features.home.ui.signin.SignInViewModel
 import com.tw.features.home.ui.home.HomeViewModel
-import org.koin.core.module.dsl.singleOf
+import com.tw.features.home.ui.signup.SignUpViewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val featureHomeModule = module {
-  singleOf(::HomeViewModel)
-  singleOf(::AuthViewModel)
+  viewModelOf(::HomeViewModel)
+  viewModelOf(::SignInViewModel)
+  viewModelOf(::SignUpViewModel)
 }

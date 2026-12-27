@@ -15,14 +15,14 @@ sealed class LocalizeApi<T>(
 ) : Service<T>(endpoint, method, body) {
 
   object GetLocalizeVersions: LocalizeApi<LocalizeVersionsResponse>(
-    endpoint = "/api/localize/v1/versions",
+    endpoint = "/api/prelogin/v1/localize/versions",
     method = HttpMethod.Get
   )
 
   class GetLocalizePack(
     body: LocalizePackRequest
   ): LocalizeApi<LocalizePackResponse>(
-    endpoint =  "/api/localize/v1/pack",
+    endpoint =  "/api/prelogin/v1/localize/pack",
     method = HttpMethod.Post,
     body = body
   )
@@ -30,7 +30,7 @@ sealed class LocalizeApi<T>(
   class GetLocalizeActive(
     body: LocalizeActiveRequest
   ): LocalizeApi<LocalizeActiveResponse>(
-    endpoint =  "/api/localize/v1/active",
+    endpoint =  "/api/prelogin/v1/localize/active",
     method = HttpMethod.Post,
     body = body
   )

@@ -11,7 +11,7 @@ data class LocalizePackResponse(
   @SerialName("locale") val locale: String,
   @SerialName("version") val version: Long,
   @SerialName("checksum") val checksum: String,
-  @SerialName("lastUpdateAt") val lastUpdateAt: Instant,
+  @SerialName("lastUpdated") val lastUpdated: Instant,
   @SerialName("localizeList") val localizeList: List<LocalizeData>,
 )
 
@@ -23,7 +23,7 @@ data class LocalizeData(
 
 
 fun LocalizeVersionsResponse.toResult() = LocalizeVersionsModel(
-  lastUpdateAt = lastUpdateAt,
+  lastUpdated = lastUpdated,
   localize = localize.map { it.toResult() }
 )
 

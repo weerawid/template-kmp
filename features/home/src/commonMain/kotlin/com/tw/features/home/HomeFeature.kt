@@ -5,16 +5,19 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.tw.appcommon.common.base.BaseFeature
-import com.tw.features.home.ui.auth.AuthRoute
-import com.tw.features.home.ui.auth.AuthRouteScreen
+import com.tw.features.home.ui.signin.SignInRoute
+import com.tw.features.home.ui.signin.SignInRouteScreen
 import com.tw.features.home.ui.home.HomeRoute
 import com.tw.features.home.ui.home.HomeRouteScreen
+import com.tw.features.home.ui.signup.SignUpRoute
+import com.tw.features.home.ui.signup.SignUpRouteScreen
 
 object HomeFeature : BaseFeature {
 
   override fun registerFeature(navBuilder: NavGraphBuilder, navController: NavController) {
-    navBuilder.authScreen()
+    navBuilder.signInScreen()
     navBuilder.homeScreen()
+    navBuilder.signUpScreen()
   }
 
 
@@ -24,10 +27,16 @@ object HomeFeature : BaseFeature {
     }
   }
 
-  private fun NavGraphBuilder.authScreen() {
-    composable<AuthRoute> { entry ->
-      val route = entry.toRoute<AuthRoute>()
-      AuthRouteScreen(route.userHash)
+  private fun NavGraphBuilder.signInScreen() {
+    composable<SignInRoute> { entry ->
+      val route = entry.toRoute<SignInRoute>()
+      SignInRouteScreen(route.userHash)
+    }
+  }
+
+  private fun NavGraphBuilder.signUpScreen() {
+    composable<SignUpRoute> { entry ->
+      SignUpRouteScreen()
     }
   }
 }

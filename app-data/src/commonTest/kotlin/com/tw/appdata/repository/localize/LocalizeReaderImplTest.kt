@@ -47,7 +47,7 @@ class LocalizeReaderImplTest {
       locale = locale,
       version = 1,
       checksum = "checksum",
-      lastUpdateAt = Clock.System.now(),
+      lastUpdated = Clock.System.now(),
       localizeList = listOf(LocalizeDataModel("hello", value))
     ))
   }
