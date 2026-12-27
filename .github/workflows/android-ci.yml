@@ -1,0 +1,94 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      distribute:
+        description: Send the APK to Firebase testers (main only)
+        type: boolean
+        default: false
+      tester_groups:
+        description: 'Firebase group aliases (e.g. localtest). Leave empty to use FIREBASE_TESTER_GROUP.'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37"
+
+      # Use the same Android debug key across Firebase releases.
+      - name: Restore distribution debug keystore
+        if: inputs.distribute && github.ref == 'refs/heads/main'
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          : "${DEBUG_KEYSTORE:?Set DEBUG_KEYSTORE_BASE64 before distributing}"
+          mkdir -p ~/.android
+          printf '%s' "$DEBUG_KEYSTORE" | base64 --decode > ~/.android/debug.keystore
+
+      - name: Set APK version from build time
+        run: |
+          now=$(date +%s)
+          sed -i -e "s/^app[.]versions[.]code=.*/app.versions.code=$now/" \
+                 -e "/^app[.]versions[.]name=/s/$//" android-versions.properties
+          grep '^app[.]versions[.]' android-versions.properties
+
+      - name: Test and build devDebug
+        run: ./gradlew :app:testDevDebugUnitTest :app:assembleDevDebug --console=plain
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-dev-debug
+          path: app/build/outputs/apk/dev/debug/app-dev-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  distribute:
+    needs: build
+    if: inputs.distribute && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-dev-debug
+          path: apk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global firebase-tools
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Send APK to Firebase App Distribution
+        env:
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          GROUPS_ALIAS: ${{ inputs.tester_groups || vars.FIREBASE_TESTER_GROUP }}
+        run: |
+          firebase appdistribution:distribute apk/app-dev-debug.apk \
+            --app "${FIREBASE_APP_ID:?Missing Firebase App ID}" \
+            --groups "${GROUPS_ALIAS:?Missing tester group alias}" \
+            --release-notes "Build $GITHUB_RUN_NUMBER ($GITHUB_SHA)" \
+            --non-interactive

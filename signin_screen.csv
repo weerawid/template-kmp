@@ -1,0 +1,27 @@
+locale,key,value,created_at,last_updated
+th,common_app_name,Store,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+en,common_app_name,Store,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+th,signin_screen_hero_tagline_desc,ช้อปง่าย ส่งไว มั่นใจทุกคำสั่งซื้อ,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_hero_tagline_desc,Shop with ease. Fast delivery. Order with confidence.,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_form_email_label,อีเมล,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_form_email_label,Email,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_form_password_label,รหัสผ่าน,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_form_password_label,Password,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,common_show_password,แสดงรหัสผ่าน,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+en,common_show_password,Show password,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+th,common_hide_password,ซ่อนรหัสผ่าน,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+en,common_hide_password,Hide password,2026-12-27T01:29:52+07:00,2026-12-27T01:29:52+07:00
+th,signin_screen_form_forgot_password_label,ลืมรหัสผ่าน?,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_form_forgot_password_label,Forgot password?,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_form_submit_label,เข้าสู่ระบบ,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_form_submit_label,Sign in,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_divider_or_label,หรือ,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_divider_or_label,or,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_social_google_label,Google,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_social_google_label,Google,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_social_apple_label,Apple,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_social_apple_label,Apple,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_signup_prompt_label,ยังไม่มีบัญชี?,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_signup_prompt_label,New to Store?,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+th,signin_screen_signup_link_label,สมัครสมาชิก,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
+en,signin_screen_signup_link_label,Sign up,2026-12-27T01:29:52+07:00,2026-12-27T01:34:01+07:00
