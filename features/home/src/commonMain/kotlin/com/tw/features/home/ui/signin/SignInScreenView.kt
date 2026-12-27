@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,10 +46,8 @@ import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_store_logo
 import com.tw.appcommon.resources.img_hero_landing_login
 import com.tw.appcommon.utils.theme.AppStatusBar
-import com.tw.appcommon.utils.theme.GetThemeColor
+import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.colorTransparent
-import com.tw.appcommon.utils.theme.colorBackgroundWhite
-import com.tw.appcommon.utils.theme.colorCocoa06
 import com.tw.appcommon.utils.theme.imageSize256
 import com.tw.appcommon.utils.theme.imageSize80
 import com.tw.appcommon.utils.theme.spacing11
@@ -93,14 +92,14 @@ fun SignInScreenView(
 ) {
   val tagRegister = "REGISTER"
 
-  val colors = GetThemeColor()
+  val colors = MaterialTheme.colorScheme
   val focusManager = LocalFocusManager.current
   val overlap = spacing5
 
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(colorBackgroundWhite)
+      .background(colors.background)
       .navigationBarsPadding()
       .imePadding()
       .pointerInput(focusManager) {
@@ -130,6 +129,7 @@ fun SignInScreenView(
       horizontalArrangement = Arrangement.Center
     ) {
       AppHyperLink(
+        color = colors.onBackground,
         text = "${state.label.labelForgotLabel} ${state.label.labelForgotHyperLink}",
         tags = mapOf(state.label.labelForgotHyperLink to tagRegister),
         onClick = { tag, _ ->
@@ -151,6 +151,7 @@ private fun SignInHeroSection(overlap: Dp) {
     Image(
       painter = painterResource(Res.drawable.img_hero_landing_login),
       contentDescription = null,
+      alignment = Alignment.BottomCenter,
       contentScale = ContentScale.Crop,
       modifier = Modifier.fillMaxWidth().height(imageSize256)
     )
@@ -164,7 +165,7 @@ private fun SignInHeroSection(overlap: Dp) {
         modifier = Modifier.size(imageSize80),
         painter = painterResource(Res.drawable.ic_store_logo),
         contentDescription = null,
-        tint = colorCocoa06
+        tint = MaterialTheme.colorScheme.primary
       )
     }
   }
@@ -178,7 +179,7 @@ private fun SignInFormSection(
   onSignIn: () -> Unit,
   onForgotPassword: () -> Unit,
 ) {
-  val colors = GetThemeColor()
+  val colors = MaterialTheme.colorScheme
 
   Column(
     modifier = Modifier
@@ -192,7 +193,7 @@ private fun SignInFormSection(
         text = state.label.labelHeaderTitle,
         fontSize = textSizeH1,
         fontWeight = FontWeight.Bold,
-        color = colorCocoa06
+        color = colors.primary
       )
 
       AppText(
@@ -212,7 +213,8 @@ private fun SignInFormSection(
         onValueChange = onUsernameChange,
         modifier = Modifier.fillMaxWidth().padding(top = spacing5),
         label = state.label.labelUser,
-        drawableStart = Res.drawable.ic_email
+        drawableStart = Res.drawable.ic_email,
+
       )
       AppEditText(
         value = state.input.password,
@@ -239,7 +241,7 @@ private fun SignInFormSection(
       ) {
         AppText(
           text = state.label.labelForgotLabel,
-          color = colorCocoa06,
+          color = colors.primary,
           fontSize = textSizeSmall,
         )
       }
@@ -256,24 +258,26 @@ private fun SignInFormSection(
 @Composable
 @Preview(showBackground = true)
 private fun Preview() {
-  SignInScreenView(
-    state = SignInUiModel(
-      label = SignInUiModel.Label(
-        labelHeaderTitle = "Store",
-        labelHeaderDesc = "ช้อปง่าย ส่งไว มั่นใจทุกคำสั่งซื้อ",
-        labelUser = "Email",
-        labelPass = "Password",
-        labelForgotLabel = "Forgot password?",
-        labelShowPassword = "Show",
-        labelHidePassword = "Hide",
-        labelSignInButton = "Sign in",
+  AppTheme(darkTheme = true) {
+    SignInScreenView(
+      state = SignInUiModel(
+        label = SignInUiModel.Label(
+          labelHeaderTitle = "Store",
+          labelHeaderDesc = "ช้อปง่าย ส่งไว มั่นใจทุกคำสั่งซื้อ",
+          labelUser = "Email",
+          labelPass = "Password",
+          labelForgotLabel = "Forgot password?",
+          labelShowPassword = "Show",
+          labelHidePassword = "Hide",
+          labelSignInButton = "Sign in",
+        ),
+        info = SignInUiModel.Info(applicationName = "Store"),
+        input = SignInUiModel.Input(),
       ),
-      info = SignInUiModel.Info(applicationName = "Store"),
-      input = SignInUiModel.Input(),
-    ),
-    onUsernameChange = {},
-    onPasswordChange = {},
-    onSignIn = {},
-    onForgotPassword = {},
-  )
+      onUsernameChange = {},
+      onPasswordChange = {},
+      onSignIn = {},
+      onForgotPassword = {},
+    )
+  }
 }

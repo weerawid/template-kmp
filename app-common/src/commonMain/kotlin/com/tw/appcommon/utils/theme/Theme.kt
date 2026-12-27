@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
@@ -140,8 +141,13 @@ private val DarkStatusColors = ThemeColors(
 	onInfoContainer = colorBlue04,
 )
 
+internal val LocalAppDarkTheme = compositionLocalOf<Boolean?> { null }
+
 @Composable
-fun GetThemeColor(darkTheme: Boolean = isSystemInDarkTheme()): ColorScheme {
+internal fun isAppInDarkTheme(): Boolean = LocalAppDarkTheme.current ?: isSystemInDarkTheme()
+
+@Composable
+fun GetThemeColor(darkTheme: Boolean = isAppInDarkTheme()): ColorScheme {
 	return if (darkTheme) DarkColorScheme else LightColorScheme
 }
 
@@ -163,10 +169,9 @@ data class ThemeColors(
 
 
 
-/** Uses the same system Light/Dark selection as GetThemeColor(). */
 @Composable
 fun ColorScheme.getThemeColor(): ThemeColors {
-	return when (isSystemInDarkTheme()) {
+	return when (isAppInDarkTheme()) {
 		true -> DarkStatusColors
 		else -> LightStatusColors
 	}

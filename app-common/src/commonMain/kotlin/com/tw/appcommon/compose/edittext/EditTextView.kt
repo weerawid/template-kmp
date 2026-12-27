@@ -1,17 +1,21 @@
 package com.tw.appcommon.compose.edittext
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,6 +51,8 @@ fun AppEditText(
 	enabled: Boolean = true,
 	fixLabel: Boolean = false,
 	fixLabelColor: Color = colorTextBlack orDark colorTextLight,
+	color: Color? = null,
+	colorPlaceholder: Color? = null,
 	drawableStart: DrawableResource? = null,
 	drawableEnd: DrawableResource? = null,
 	password: EditTextPasswordModel? = null,
@@ -67,20 +73,19 @@ fun AppEditText(
 				}
 				.fillMaxWidth(),
 			readOnly = LocalInspectionMode.current,
-			label = {
-				label.takeIf { fixLabel.not() }?.let {
-				 AppText(text = it, color = colorTextBlack)
-				}
+			label = if (fixLabel) null else {
+				{ AppText(text = label, color = if (focus) colorScheme.primary else fixLabelColor) }
 			},
-			placeholder = { placeholder?.let{ Text(text = placeholder, color = colorTextPlaceholder) } },
+			placeholder = { placeholder?.let{ AppText(text = placeholder, color = colorScheme.secondary) } },
 			value = value,
 			onValueChange = onValueChange,
 			enabled = enabled,
-			colors = TextFieldDefaults.colors(
-				focusedContainerColor = colorScheme.surface,
-				unfocusedContainerColor = colorScheme.surface,
-				focusedIndicatorColor = colorScheme.primary,
-				unfocusedIndicatorColor = colorScheme.outline,
+			colors = OutlinedTextFieldDefaults.colors(
+				focusedContainerColor = Color.Transparent,
+				unfocusedContainerColor = Color.Transparent,
+				disabledContainerColor = Color.Transparent,
+				focusedBorderColor = colorScheme.primary,
+				unfocusedBorderColor = colorScheme.outline,
 				unfocusedTextColor = colorScheme.onSurface,
 			),
 			singleLine = true,
@@ -146,16 +151,27 @@ fun AppEditText(
 	when {
 		fixLabel -> {
 			val fontSize = textSizeSmall
+			val labelStart = spacing5
+			var labelWidth by remember { mutableIntStateOf(0) }
 			Box(modifier.padding(top = 8.dp)) {
-				textfield()
+				textfield(
+					Modifier.drawWithContent {
+						val inset = labelStart.roundToPx().toFloat()
+						val left = if (layoutDirection == LayoutDirection.Ltr) inset else size.width - inset - labelWidth
+						// Exclude only the top stroke beneath the padded label.
+						clipRect(left, 0f, left + labelWidth, 2.dp.toPx(), ClipOp.Difference) {
+							this@drawWithContent.drawContent()
+						}
+					}
+				)
 				AppText(
 					text = label,
 					color = if (focus) colorScheme.primary else fixLabelColor,
 					fontSize = fontSize,
 					modifier = Modifier
-						.padding(start = spacing5)
+						.padding(start = labelStart)
 						.offset(y = fontSize.value.div(2).times(-1).minus(4).dp)
-						.background(colorScheme.surface)
+						.onSizeChanged { labelWidth = it.width }
 						.padding(horizontal = spacing2)
 				)
 			}

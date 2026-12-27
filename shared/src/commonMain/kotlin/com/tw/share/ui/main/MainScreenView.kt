@@ -29,7 +29,6 @@ import com.tw.appcommon.functional.permissions.notification.rememberNotification
 import com.tw.appcommon.resources.Res
 import com.tw.appcommon.resources.ic_network_transaction
 import com.tw.appcommon.utils.memory.UserPrefs
-import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.cornerRadius6
 import com.tw.appcommon.utils.theme.imageSize32
 import com.tw.share.AppNavHost
@@ -143,13 +142,11 @@ fun SetContentView(
   val alertModel by alertManager.alert.collectAsStateWithLifecycle()
   val nativePopupModel by nativePopupManager.nativePopup.collectAsStateWithLifecycle()
 
-  AppTheme {
-    Box(modifier = Modifier.fillMaxSize()) {
-      content()
-      AppToast(toastModel)
-      AppAlert(alertModel)
-      AppNativePopup(nativePopupManager, nativePopupModel)
-    }
+  Box(modifier = Modifier.fillMaxSize()) {
+    content()
+    AppToast(toastModel)
+    AppAlert(alertModel)
+    AppNativePopup(nativePopupManager, nativePopupModel)
   }
 }
 

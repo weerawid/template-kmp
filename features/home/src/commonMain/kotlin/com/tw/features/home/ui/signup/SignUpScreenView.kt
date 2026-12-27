@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,10 +36,9 @@ import com.tw.appcommon.resources.ic_email
 import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_person
 import com.tw.appcommon.utils.theme.AppStatusBar
-import com.tw.appcommon.utils.theme.GetThemeColor
+import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.colorTransparent
-import com.tw.appcommon.utils.theme.colorBackgroundWhite
-import com.tw.appcommon.utils.theme.colorBlack01
+import com.tw.appcommon.utils.theme.spacing3
 import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacing5
 import com.tw.appcommon.utils.theme.spacing6
@@ -80,28 +80,33 @@ fun SignUpScreenView(
   acceptConsent: ((Boolean) -> Unit) = {},
   backPressed: (()-> Unit) = {}
 ) {
-  val colors = GetThemeColor()
+  val colors = MaterialTheme.colorScheme
   val focusManager = LocalFocusManager.current
   val overlap = spacing5
 
   Column(
     modifier = Modifier
-      .statusBarsPadding()
       .fillMaxSize()
-      .verticalScroll(rememberScrollState()),
+      .background(colors.background)
+      .statusBarsPadding()
+      .navigationBarsPadding()
+      .imePadding(),
   ) {
+    AppToolsBar(
+      appBarType = AppBarType.LEADING,
+      containerColor = colorTransparent,
+      leadingColor = colors.onBackground
+    ) {
+      backPressed.invoke()
+    }
+
     Column(
       modifier = Modifier
-        .weight(1f),
+        .weight(1f)
+        .verticalScroll(rememberScrollState())
+        .padding(bottom = spacing4),
       verticalArrangement = Arrangement.spacedBy(-overlap)
     ) {
-      AppToolsBar(
-        appBarType = AppBarType.LEADING,
-        containerColor = colorTransparent,
-        leadingColor = colorBlack01
-      ) {
-        backPressed.invoke()
-      }
 
       AppText(
         modifier = Modifier
@@ -125,7 +130,7 @@ fun SignUpScreenView(
       modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = spacing4)
-        .padding(bottom = spacing7)
+        .padding(bottom = spacing7, top = spacing3)
     ) {
       AppButton(
         modifier = Modifier,
@@ -193,6 +198,7 @@ private fun RegisterFormContent(
       onCheckChange = acceptConsent,
       labelView = {
         AppHyperLink(
+          color = MaterialTheme.colorScheme.onBackground,
           text = "ฉันยอมรับข้อกำหนดการใช้งาน และนโยบายความเป็นส่วนตัว",
           tags = mapOf("และนโยบายความเป็นส่วนตัว" to tagConsent),
           onClick = { tag, _ ->
@@ -209,7 +215,9 @@ private fun RegisterFormContent(
 @Composable
 @Preview(showBackground = true)
 private fun Preview() {
-  SignUpScreenView(
-    state = SignUpUiModel(),
-  )
+  AppTheme(darkTheme = true) {
+    SignUpScreenView(
+      state = SignUpUiModel(),
+    )
+  }
 }

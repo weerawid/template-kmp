@@ -45,7 +45,7 @@ fun AppText(
 	drawableIcon: DrawableResource? = null,
 	drawableTint: Color? = null,
 	modifier: Modifier = Modifier,
-	color: Color = LocalContentColor.current,
+	color: Color? = null,
 	fontSize: TextUnit = textSizeBody,
 	fontWeight: FontWeight = FontWeight.Normal,
 	maxLines: Int = Int.MAX_VALUE,
@@ -68,7 +68,7 @@ fun AppText(
 		}
 		Text(
 			text = text,
-			color = color,
+			color = color ?: colorScheme.primary,
 			modifier = modifier,
 			fontSize = fontSize,
 			fontWeight = fontWeight,

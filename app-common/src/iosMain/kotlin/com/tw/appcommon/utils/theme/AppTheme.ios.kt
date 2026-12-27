@@ -2,6 +2,7 @@ package com.tw.appcommon.utils.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 
 @Composable
 actual fun AppTheme(
@@ -12,7 +13,8 @@ actual fun AppTheme(
   val colorScheme = GetThemeColor(darkTheme)
   MaterialTheme(
     colorScheme = colorScheme,
-    typography = Typography,
-    content = content
-  )
+    typography = Typography
+  ) {
+    CompositionLocalProvider(LocalAppDarkTheme provides darkTheme, content = content)
+  }
 }
