@@ -112,6 +112,8 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightStatusColors = ThemeColors(
+	disabledContainer = colorTaupe06,
+	disabledContent = colorTaupe03,
 	success = colorEmerald02,
 	onSuccess = colorIvory03,
 	successContainer = colorEmerald04,
@@ -127,6 +129,8 @@ private val LightStatusColors = ThemeColors(
 )
 
 private val DarkStatusColors = ThemeColors(
+	disabledContainer = colorTaupe02,
+	disabledContent = colorTaupe05,
 	success = colorEmerald03,
 	onSuccess = colorEmerald01,
 	successContainer = colorEmerald01,
@@ -153,6 +157,8 @@ fun GetThemeColor(darkTheme: Boolean = isAppInDarkTheme()): ColorScheme {
 
 @Immutable
 data class ThemeColors(
+	val disabledContainer: Color,
+	val disabledContent: Color,
 	val success: Color,
 	val onSuccess: Color,
 	val successContainer: Color,

@@ -7,6 +7,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 
 @Composable
 actual fun AppTheme(
@@ -14,6 +15,8 @@ actual fun AppTheme(
   dynamicColor: Boolean,
   content: @Composable (() -> Unit)
 ) {
+  PreviewContextConfigurationEffect()
+
   val colorScheme = when {
     dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
       val context = LocalContext.current

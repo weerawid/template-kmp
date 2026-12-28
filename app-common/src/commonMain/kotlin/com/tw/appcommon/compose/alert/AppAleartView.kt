@@ -37,7 +37,7 @@ import com.tw.appcommon.utils.theme.imageSize40
 import com.tw.appcommon.utils.theme.spacing2
 import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacing5
-import com.tw.appcommon.utils.theme.textSizeSmall
+import com.tw.appcommon.utils.theme.textSizeMedium
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -129,7 +129,7 @@ private fun AppAlertView(
       CommonListText(
         label = messages,
         color = textColor ?: colorScheme.onSurface,
-        fontSize = textSizeSmall,
+        fontSize = textSizeMedium,
         maxLines = 3,
         softWrap = messages.size == 1
       )

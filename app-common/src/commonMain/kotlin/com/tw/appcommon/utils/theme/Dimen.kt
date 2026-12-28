@@ -13,8 +13,11 @@ val textSizeH6 = TextUnit(12f, TextUnitType.Sp)
 val textSizeH7 = TextUnit(10f, TextUnitType.Sp)
 val textSizeH8 = TextUnit(8f, TextUnitType.Sp)
 val textSizeBody = TextUnit(16f, TextUnitType.Sp)
-val textSizeSmall = TextUnit(14f, TextUnitType.Sp)
-val textSizeTiny = TextUnit(12f, TextUnitType.Sp)
+val textSizeMedium = TextUnit(14f, TextUnitType.Sp)
+val textSizeSmall = TextUnit(12f, TextUnitType.Sp)
+val textSizeTiny = TextUnit(11f, TextUnitType.Sp)
+val textSizeMicro = TextUnit(10f, TextUnitType.Sp)
+val textSizeNano = TextUnit(8f, TextUnitType.Sp)
 
 val spacingNull = 0.dp
 val spacing0 = 1.dp

@@ -1,13 +1,25 @@
 package com.tw.appcommon.compose.edittext
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
@@ -15,47 +27,61 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tw.appcommon.compose.text.AppText
-import com.tw.appcommon.resources.Res
-import com.tw.appcommon.resources.ic_shared
-import com.tw.appcommon.utils.ExtensionUtils.orDark
 import com.tw.appcommon.utils.theme.GetThemeColor
-import com.tw.appcommon.utils.theme.colorTextBlack
-import com.tw.appcommon.utils.theme.colorTextLight
-import com.tw.appcommon.utils.theme.colorTextPlaceholder
 import com.tw.appcommon.utils.theme.cornerRadius3
-import com.tw.appcommon.utils.theme.imageSize128
-import com.tw.appcommon.utils.theme.imageSize16
 import com.tw.appcommon.utils.theme.imageSize24
-import com.tw.appcommon.utils.theme.imageSize32
+import com.tw.appcommon.utils.theme.spacing1
 import com.tw.appcommon.utils.theme.spacing2
+import com.tw.appcommon.utils.theme.spacing3
 import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacing5
+import com.tw.appcommon.utils.theme.textSizeMedium
 import com.tw.appcommon.utils.theme.textSizeSmall
+import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+
 @Composable
 fun AppEditText(
+	modifier: Modifier = Modifier,
+	input: EditTextStateHolder,
+	password: EditTextPasswordConfig? = null,
+) {
+	AppEditText(
+		modifier = modifier,
+		label = input.label.orEmpty(),
+		value = input.value,
+		placeholder = input.placeholder,
+		error = input.errorMessage,
+		enabled = input.isEnabled,
+		onValueChange = input::onValueChange,
+		password = password,
+		drawableStart = input.drawableStart,
+	)
+}
+
+@Composable
+fun AppEditText(
+	modifier: Modifier = Modifier,
 	label: String,
 	value: String,
 	placeholder: String? = label,
-	modifier: Modifier = Modifier,
 	enabled: Boolean = true,
+	error: String? = null,
 	fixLabel: Boolean = false,
-	fixLabelColor: Color = colorTextBlack orDark colorTextLight,
-	color: Color? = null,
-	colorPlaceholder: Color? = null,
+	fixLabelColor: Color? = null,
 	drawableStart: DrawableResource? = null,
 	drawableEnd: DrawableResource? = null,
-	password: EditTextPasswordModel? = null,
+	password: EditTextPasswordConfig? = null,
 	onValueChange: ((String)->Unit) = { /* nothing */ }
 ) {
 	val colorScheme = GetThemeColor()
@@ -74,12 +100,13 @@ fun AppEditText(
 				.fillMaxWidth(),
 			readOnly = LocalInspectionMode.current,
 			label = if (fixLabel) null else {
-				{ AppText(text = label, color = if (focus) colorScheme.primary else fixLabelColor) }
+				{ AppText(text = label, color = if (focus) colorScheme.primary else fixLabelColor ?: colorScheme.secondary) }
 			},
 			placeholder = { placeholder?.let{ AppText(text = placeholder, color = colorScheme.secondary) } },
 			value = value,
 			onValueChange = onValueChange,
 			enabled = enabled,
+			isError = !error.isNullOrBlank(),
 			colors = OutlinedTextFieldDefaults.colors(
 				focusedContainerColor = Color.Transparent,
 				unfocusedContainerColor = Color.Transparent,
@@ -108,7 +135,7 @@ fun AppEditText(
 					password != null && password.showPasswordLabel.isNotEmpty() && password.hidePasswordLabel.isNotEmpty() -> {
 						AppText(
 							text = if (isMark) password.showPasswordLabel else password.hidePasswordLabel,
-							fontSize = textSizeSmall,
+							fontSize = textSizeMedium,
 							modifier = Modifier.clickable {
 								isMark = !isMark
 							},
@@ -148,12 +175,34 @@ fun AppEditText(
 		)
 	}
 
-	when {
-		fixLabel -> {
-			val fontSize = textSizeSmall
+	// Share the floating label's top inset with the error line.
+	val errorSpacing = if (fixLabel) 0.dp else -spacing3
+	Column(
+		modifier = modifier,
+		verticalArrangement = Arrangement.spacedBy(errorSpacing)
+	) {
+		// Reserve one scaled line independently of the error text's font metrics.
+		val errorHeight = with(LocalDensity.current) { (textSizeSmall * 4 / 3).toDp() }
+		Box(
+			modifier = Modifier.fillMaxWidth().height(errorHeight).padding(end = spacing4),
+			contentAlignment = Alignment.CenterEnd
+		) {
+			if (!error.isNullOrBlank()) {
+				AppText(
+					text = error,
+					color = colorScheme.error,
+					fontSize = textSizeSmall,
+					lineHeight = 0.2f,
+					maxLines = 1
+				)
+			}
+		}
+
+		if (fixLabel) {
+			val fontSize = textSizeMedium
 			val labelStart = spacing5
 			var labelWidth by remember { mutableIntStateOf(0) }
-			Box(modifier.padding(top = 8.dp)) {
+			Box(Modifier.padding(top = spacing1)) {
 				textfield(
 					Modifier.drawWithContent {
 						val inset = labelStart.roundToPx().toFloat()
@@ -166,7 +215,7 @@ fun AppEditText(
 				)
 				AppText(
 					text = label,
-					color = if (focus) colorScheme.primary else fixLabelColor,
+					color = if (focus) colorScheme.primary else fixLabelColor ?: colorScheme.secondary,
 					fontSize = fontSize,
 					modifier = Modifier
 						.padding(start = labelStart)
@@ -175,8 +224,9 @@ fun AppEditText(
 						.padding(horizontal = spacing2)
 				)
 			}
+		} else {
+			textfield()
 		}
-		else -> textfield(modifier)
 	}
 }
 
@@ -187,7 +237,8 @@ fun editTextPreviewDefault() {
 	AppEditText(
 		label = "Label",
 		value = text,
-		fixLabel = true
+		fixLabel = true,
+		error = "TEasfasfasfafsfst"
 	) {
 		text = it
 	}
@@ -200,7 +251,8 @@ fun editTextPreviewDisable() {
 	AppEditText(
 		label = "Disabled",
 		enabled = false,
-		value = text
+		value = text,
+		error = "TEST"
 	) {
 		text = it
 	}

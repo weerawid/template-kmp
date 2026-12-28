@@ -23,7 +23,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -32,17 +31,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tw.appcommon.compose.button.AppButton
 import com.tw.appcommon.compose.edittext.AppEditText
-import com.tw.appcommon.compose.edittext.EditTextPasswordModel
 import com.tw.appcommon.compose.text.AppHyperLink
 import com.tw.appcommon.compose.text.AppText
 import com.tw.appcommon.resources.Res
-import com.tw.appcommon.resources.ic_email
-import com.tw.appcommon.resources.ic_eye_close
-import com.tw.appcommon.resources.ic_eye_open
-import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_store_logo
 import com.tw.appcommon.resources.img_hero_landing_login
 import com.tw.appcommon.utils.theme.AppStatusBar
@@ -57,7 +50,8 @@ import com.tw.appcommon.utils.theme.spacing5
 import com.tw.appcommon.utils.theme.spacing6
 import com.tw.appcommon.utils.theme.spacing7
 import com.tw.appcommon.utils.theme.textSizeH1
-import com.tw.appcommon.utils.theme.textSizeSmall
+import com.tw.appcommon.utils.theme.textSizeMedium
+import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -67,16 +61,13 @@ fun SignInRouteScreen(userHash: String?) {
   AppStatusBar(color = colorTransparent, darkIcons = true)
 
   val vm: SignInViewModel = koinViewModel()
-  val state by vm.uiState.collectAsStateWithLifecycle()
 
   LaunchedEffect(vm) {
     vm.initialize(userHash)
   }
 
   SignInScreenView(
-    state = state,
-    onUsernameChange = vm::onUsernameChange,
-    onPasswordChange = vm::onPasswordChange,
+    state = vm.uiState,
     onSignIn = vm::onClickButtonSignInListener,
     onForgotPassword = vm::onClickForgotPasswordListener
   )
@@ -84,9 +75,7 @@ fun SignInRouteScreen(userHash: String?) {
 
 @Composable
 fun SignInScreenView(
-  state: SignInUiModel,
-  onUsernameChange: (String) -> Unit,
-  onPasswordChange: (String) -> Unit,
+  state: SignInUiState,
   onSignIn: () -> Unit,
   onForgotPassword: () -> Unit,
 ) {
@@ -114,8 +103,6 @@ fun SignInScreenView(
       SignInHeroSection(overlap)
       SignInFormSection(
         state = state,
-        onUsernameChange = onUsernameChange,
-        onPasswordChange = onPasswordChange,
         onSignIn = onSignIn,
         onForgotPassword = onForgotPassword
       )
@@ -130,8 +117,8 @@ fun SignInScreenView(
     ) {
       AppHyperLink(
         color = colors.onBackground,
-        text = "${state.label.labelForgotLabel} ${state.label.labelForgotHyperLink}",
-        tags = mapOf(state.label.labelForgotHyperLink to tagRegister),
+        text = "${state.localizeText.labelForgotLabel} ${state.localizeText.labelForgotHyperLink}",
+        tags = mapOf(state.localizeText.labelForgotHyperLink to tagRegister),
         onClick = { tag, _ ->
           when (tag) {
             tagRegister -> { onForgotPassword.invoke() }
@@ -173,9 +160,7 @@ private fun SignInHeroSection(overlap: Dp) {
 
 @Composable
 private fun SignInFormSection(
-  state: SignInUiModel,
-  onUsernameChange: (String) -> Unit,
-  onPasswordChange: (String) -> Unit,
+  state: SignInUiState,
   onSignIn: () -> Unit,
   onForgotPassword: () -> Unit,
 ) {
@@ -190,7 +175,7 @@ private fun SignInFormSection(
   ) {
     ProvideTextStyle(LocalTextStyle.current.copy(textAlign = TextAlign.Center)) {
       AppText(
-        text = state.label.labelHeaderTitle,
+        text = state.localizeText.labelHeaderTitle,
         fontSize = textSizeH1,
         fontWeight = FontWeight.Bold,
         color = colors.primary
@@ -199,7 +184,7 @@ private fun SignInFormSection(
       AppText(
         modifier = Modifier
           .padding(top = spacing3),
-        text = state.label.labelHeaderDesc,
+        text = state.localizeText.labelHeaderDesc,
         color = colors.onSurface
       )
     }
@@ -208,26 +193,14 @@ private fun SignInFormSection(
       modifier = Modifier
         .padding(top = spacing11)
     ) {
-      AppEditText(
-        value = state.input.username,
-        onValueChange = onUsernameChange,
-        modifier = Modifier.fillMaxWidth().padding(top = spacing5),
-        label = state.label.labelUser,
-        drawableStart = Res.drawable.ic_email,
 
-      )
-      AppEditText(
-        value = state.input.password,
-        onValueChange = onPasswordChange,
+      UsernameInput(
         modifier = Modifier.fillMaxWidth().padding(top = spacing5),
-        label = state.label.labelPass,
-        drawableStart = Res.drawable.ic_lock,
-        password = EditTextPasswordModel(
-          showPasswordLabel = state.label.labelShowPassword,
-          hidePasswordLabel = state.label.labelHidePassword,
-          showPasswordDrawable = Res.drawable.ic_eye_open,
-          hidePasswordDrawable = Res.drawable.ic_eye_close
-        ),
+        input = state.input.username
+      )
+      PasswordInput(
+        modifier = Modifier.fillMaxWidth().padding(top = spacing5),
+        input = state.input.password
       )
     }
 
@@ -240,15 +213,15 @@ private fun SignInFormSection(
         onClick = onForgotPassword,
       ) {
         AppText(
-          text = state.label.labelForgotLabel,
+          text = state.localizeText.labelForgotLabel,
           color = colors.primary,
-          fontSize = textSizeSmall,
+          fontSize = textSizeMedium,
         )
       }
     }
 
     AppButton(
-      label = state.label.labelSignInButton,
+      label = state.localizeText.labelSignInButton,
       modifier = Modifier.fillMaxWidth().padding(top = spacing4),
       onClick = onSignIn,
     )
@@ -256,26 +229,37 @@ private fun SignInFormSection(
 }
 
 @Composable
+private fun UsernameInput(
+  modifier: Modifier = Modifier,
+  input: EditTextStateHolder
+) {
+  AppEditText(
+    modifier = modifier,
+    input = input,
+  )
+}
+
+@Composable
+private fun PasswordInput(
+  modifier: Modifier = Modifier,
+  input: EditTextStateHolder
+) {
+  AppEditText(
+    modifier = modifier,
+    input = input,
+    password = input.passwordConfig,
+  )
+}
+
+
+@Composable
 @Preview(showBackground = true)
 private fun Preview() {
   AppTheme(darkTheme = true) {
     SignInScreenView(
-      state = SignInUiModel(
-        label = SignInUiModel.Label(
-          labelHeaderTitle = "Store",
-          labelHeaderDesc = "ช้อปง่าย ส่งไว มั่นใจทุกคำสั่งซื้อ",
-          labelUser = "Email",
-          labelPass = "Password",
-          labelForgotLabel = "Forgot password?",
-          labelShowPassword = "Show",
-          labelHidePassword = "Hide",
-          labelSignInButton = "Sign in",
-        ),
-        info = SignInUiModel.Info(applicationName = "Store"),
-        input = SignInUiModel.Input(),
-      ),
-      onUsernameChange = {},
-      onPasswordChange = {},
+      state = SignInUiState().apply {
+        initialize()
+      },
       onSignIn = {},
       onForgotPassword = {},
     )

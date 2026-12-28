@@ -5,7 +5,6 @@ import androidx.navigation.navOptions
 import com.tw.appcommon.common.base.BaseViewModel
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appdata.libs.cache.AppSession
-import com.tw.appdata.libs.localize.Localize
 import com.tw.features.home.ui.home.HomeRoute
 import com.tw.features.home.ui.signup.SignUpRoute
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,34 +17,13 @@ class SignInViewModel(
 	private val appSession: AppSession
 ): BaseViewModel(){
 
-	private val _uiState = MutableStateFlow(SignInUiModel())
-	val uiState = _uiState.asStateFlow()
+	val uiState = SignInUiState()
 
 	fun initialize(userHash: String?) {
 		if (userHash != null) {
 			navigateToHomeScreen()
 		} else {
-			viewModelScope.launch {
-				_uiState.update { state ->
-					state.copy(
-						state = SignInUiModel.State.SignIn,
-						label = state.label.copy(
-							labelHeaderTitle = Localize.get("common_app_name"),
-							labelHeaderDesc = Localize.get("signin_screen_hero_tagline_desc"),
-							labelUser = Localize.get("signin_screen_form_email_label"),
-							labelPass = Localize.get("signin_screen_form_password_label"),
-							labelForgotLabel = Localize.get("signin_screen_form_forgot_password_label"),
-							labelForgotHyperLink = Localize.get("signin_screen_signup_link_label"),
-							labelShowPassword = Localize.get("common_show"),
-							labelHidePassword = Localize.get("common_hide"),
-							labelSignInButton = Localize.get("signin_screen_form_submit_label")
-						),
-						info = state.info.copy(
-							applicationName = appSession.applicationName.value.get().orEmpty()
-						)
-					)
-				}
-			}
+			uiState.initialize()
 		}
 	}
 
@@ -65,14 +43,6 @@ class SignInViewModel(
 
 	fun onClickForgotPasswordListener() {
 		navigateToSignUpScreen()
-	}
-
-	fun onUsernameChange(value: String) {
-		_uiState.update { state -> state.copy(input = state.input.copy(username = value)) }
-	}
-
-	fun onPasswordChange(value: String) {
-		_uiState.update { state -> state.copy(input = state.input.copy(password = value)) }
 	}
 
 	private fun navigateToSignUpScreen() {

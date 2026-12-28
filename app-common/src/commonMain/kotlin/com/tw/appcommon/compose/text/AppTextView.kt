@@ -41,10 +41,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun AppText(
+	modifier: Modifier = Modifier,
 	text: String,
+	enabled: Boolean = true,
 	drawableIcon: DrawableResource? = null,
 	drawableTint: Color? = null,
-	modifier: Modifier = Modifier,
 	color: Color? = null,
 	fontSize: TextUnit = textSizeBody,
 	fontWeight: FontWeight = FontWeight.Normal,
@@ -68,7 +69,7 @@ fun AppText(
 		}
 		Text(
 			text = text,
-			color = color ?: colorScheme.primary,
+			color = if (enabled) color ?: colorScheme.primary else colorScheme.disabledContainer,
 			modifier = modifier,
 			fontSize = fontSize,
 			fontWeight = fontWeight,
@@ -178,7 +179,8 @@ fun textMultiLinePreview() {
 		drawableIcon = Res.drawable.ic_shared,
 		color = colorTextBlack orDark colorTextLight,
 		fontSize = textSizeH4,
-		lineHeight = 1.0f
+		lineHeight = 1.0f,
+		enabled = false
 	)
 }
 

@@ -1,9 +1,7 @@
 package com.tw.features.home.ui.signup
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,14 +33,17 @@ import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_person
 import com.tw.appcommon.utils.theme.AppStatusBar
 import com.tw.appcommon.utils.theme.AppTheme
+import com.tw.appcommon.utils.theme.GetThemeColor
 import com.tw.appcommon.utils.theme.colorTransparent
+import com.tw.appcommon.utils.theme.getThemeColor
 import com.tw.appcommon.utils.theme.spacing3
 import com.tw.appcommon.utils.theme.spacing4
 import com.tw.appcommon.utils.theme.spacing5
-import com.tw.appcommon.utils.theme.spacing6
 import com.tw.appcommon.utils.theme.spacing7
 import com.tw.appcommon.utils.theme.spacing8
 import com.tw.appcommon.utils.theme.textSizeH1
+import com.tw.appcommon.utils.theme.textSizeTiny
+import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -53,31 +52,22 @@ fun SignUpRouteScreen() {
   AppStatusBar(color = colorTransparent, darkIcons = true)
 
   val vm: SignUpViewModel = koinViewModel()
-  val state by vm.uiState.collectAsStateWithLifecycle()
 
   LaunchedEffect(vm) {
     vm.initialize()
   }
 
   SignUpScreenView(
-    state = state,
-    personNameChange = vm::onPersonNameChange,
-    emailChange = vm::onEmailChange,
-    passwordChange = vm::onPasswordChange,
-    passwordConfirmChange = vm::onPasswordConfirmChange,
-    acceptConsent = vm::onAcceptConsent,
+    state = vm.uiState,
+    clickSignUpButton = vm::onClickSignUpButtonListener,
     backPressed = vm::navigateBack
   )
 }
 
 @Composable
 fun SignUpScreenView(
-  state: SignUpUiModel,
-  personNameChange: ((String) -> Unit) = {},
-  emailChange: ((String) -> Unit) = {},
-  passwordChange: ((String) -> Unit) = {},
-  passwordConfirmChange: ((String) -> Unit) = {},
-  acceptConsent: ((Boolean) -> Unit) = {},
+  state: SignUpUiState,
+  clickSignUpButton: (() -> Unit) = {},
   backPressed: (()-> Unit) = {}
 ) {
   val colors = MaterialTheme.colorScheme
@@ -111,18 +101,13 @@ fun SignUpScreenView(
       AppText(
         modifier = Modifier
           .padding(top = spacing5, start = spacing5),
-        text = "สมัครสมาชิก",
+        text = state.localizeText.labelHeaderTitle,
         fontSize = textSizeH1,
         fontWeight = FontWeight.Bold
       )
 
       RegisterFormContent(
         state = state,
-        personNameChange = personNameChange,
-        emailChange = emailChange,
-        passwordChange = passwordChange,
-        passwordConfirmChange = passwordConfirmChange,
-        acceptConsent = acceptConsent
       )
     }
 
@@ -134,8 +119,8 @@ fun SignUpScreenView(
     ) {
       AppButton(
         modifier = Modifier,
-        label = "สมัครสมาชิก",
-        onClick = {},
+        label = state.localizeText.labelSubmitButton,
+        onClick = clickSignUpButton,
       )
     }
   }
@@ -143,81 +128,133 @@ fun SignUpScreenView(
 
 @Composable
 private fun RegisterFormContent(
-  state: SignUpUiModel,
-  personNameChange: ((String) -> Unit) = {},
-  emailChange: ((String) -> Unit) = {},
-  passwordChange: ((String) -> Unit) = {},
-  passwordConfirmChange: ((String) -> Unit) = {},
-  acceptConsent: ((Boolean) -> Unit) = {},
+  state: SignUpUiState
 ) {
-  val tagConsent = "CONSENT"
+  val colorScheme = GetThemeColor()
 
   Column(
     modifier = Modifier
       .padding(top = spacing8)
       .padding(horizontal = spacing5)
   ) {
-    AppEditText(
-      label = "ชื่อ - นามสกุล",
-      drawableStart = Res.drawable.ic_person,
-      value = state.input.personName,
-      onValueChange = personNameChange
-    )
 
-    AppEditText(
-      modifier = Modifier
-        .padding(top = spacing5),
-      label = "อีเมล์",
-      drawableStart = Res.drawable.ic_email,
-      value = state.input.email,
-      onValueChange = emailChange
-    )
+    PersonNameInput(input = state.input.personName)
 
-    AppEditText(
-      modifier = Modifier
-        .padding(top = spacing5),
-      label = "รหัสผ่าน",
-      drawableStart = Res.drawable.ic_lock,
-      value = state.input.password,
-      onValueChange = passwordChange
-    )
+    EmailInput(input = state.input.email)
 
-    AppEditText(
-      modifier = Modifier
-        .padding(top = spacing5),
-      label = "ยืนยันรหัสผ่าน",
-      drawableStart = Res.drawable.ic_lock,
-      value = state.input.passwordConfirm,
-      onValueChange = passwordConfirmChange
-    )
+    PasswordInput(input = state.input.password)
 
-    AppCheckBox(
+    PasswordInput(input = state.input.passwordConfirm)
+
+    Column(
       modifier = Modifier
-        .padding(top = spacing6),
-      checked = state.input.acceptConsent,
-      onCheckChange = acceptConsent,
-      labelView = {
-        AppHyperLink(
-          color = MaterialTheme.colorScheme.onBackground,
-          text = "ฉันยอมรับข้อกำหนดการใช้งาน และนโยบายความเป็นส่วนตัว",
-          tags = mapOf("และนโยบายความเป็นส่วนตัว" to tagConsent),
-          onClick = { tag, _ ->
-            when (tag) {
-              tagConsent -> {  }
-            }
-          }
-        )
-      }
-    )
+        .padding(top = spacing5)
+        .padding(horizontal = spacing8)
+    ) {
+      val textSize = textSizeTiny
+      AppText(
+        text = "\u25CF  ความยาว 15–128 ตัวอักษร",
+        color = colorScheme.onSurface,
+        fontSize = textSize
+      )
+
+      AppText(
+        text = "\u25CF  มีตัวอักษรพิมพ์ใหญ่ (A-Z)",
+        color = colorScheme.onSurface,
+        fontSize = textSize
+      )
+
+      AppText(
+        text = "\u25CF  มีตัวอักษรพิมพ์เล็ก (a-z)",
+        color = colorScheme.onSurface,
+        fontSize = textSize
+      )
+
+      AppText(
+        text = "\u25CF  มีตัวเลข (0-9)",
+        color = colorScheme.onSurface,
+        fontSize = textSize
+      )
+
+      AppText(
+        text = "\u25CF  มีอักขระพิเศษ (!@#\$%^&*)",
+        color = colorScheme.onSurface,
+        fontSize = textSize
+      )
+    }
+
+//    AppEditText(
+//      modifier = Modifier
+//        .padding(top = spacing3),
+//      label = "ยืนยันรหัสผ่าน",
+//      drawableStart = Res.drawable.ic_lock,
+//      value = state.input.passwordConfirm,
+//      onValueChange = passwordConfirmChange
+//    )
+//
+//    AppCheckBox(
+//      modifier = Modifier
+//        .padding(top = spacing3),
+//      checked = state.input.acceptConsent,
+//      onCheckChange = acceptConsent,
+//      labelView = {
+//        AppHyperLink(
+//          color = MaterialTheme.colorScheme.onBackground,
+//          text = "ฉันยอมรับข้อกำหนดการใช้งาน และนโยบายความเป็นส่วนตัว",
+//          tags = mapOf("และนโยบายความเป็นส่วนตัว" to tagConsent),
+//          onClick = { tag, _ ->
+//            when (tag) {
+//              tagConsent -> {  }
+//            }
+//          }
+//        )
+//      }
+//    )
   }
 }
+
+@Composable
+private fun PersonNameInput(
+  modifier: Modifier = Modifier,
+  input: EditTextStateHolder
+) {
+  AppEditText(
+    modifier = modifier,
+    input = input
+  )
+}
+
+@Composable
+private fun EmailInput(
+  modifier: Modifier = Modifier,
+  input: EditTextStateHolder
+) {
+  AppEditText(
+    modifier = modifier,
+    input = input
+  )
+}
+
+@Composable
+private fun PasswordInput(
+  modifier: Modifier = Modifier,
+  input: EditTextStateHolder
+) {
+  AppEditText(
+    modifier = modifier,
+    input = input
+  )
+}
+
 
 @Composable
 @Preview(showBackground = true)
 private fun Preview() {
   AppTheme(darkTheme = true) {
     SignUpScreenView(
-      state = SignUpUiModel(),
+      state = SignUpUiState().apply {
+        initialize()
+      },
     )
   }
 }
