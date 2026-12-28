@@ -64,7 +64,7 @@ class LocalizeRepositoryImpl(
       .map { (remote, active) ->
         var local = localizeVersionsDao.getLocaleVersions(locale)
         val shouldUpdate = local == null || remote == null || remote.version > local.versions
-        val shouldReset = local == null || remote == null || remote.version < local.versions
+        val shouldReset = local == null || remote == null || remote.version < local.versions || remote.version == 0L
 
         val result = if (shouldUpdate || shouldReset) {
           if (shouldReset) {

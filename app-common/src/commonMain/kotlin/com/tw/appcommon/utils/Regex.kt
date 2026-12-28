@@ -27,6 +27,9 @@ const val REGEX_THAI_TH_NUMBER = """^[\u0E01-\u0E3A\u0E40-\u0E4E\u0E50-\u0E59]+$
 const val REGEX_THAI_SPACE = """^[\u0E01-\u0E3A\u0E40-\u0E4E ]+$"""
 const val REGEX_THAI_TAB = """^[\u0E01-\u0E3A\u0E40-\u0E4E\t]+$"""
 
+//Number
+const val REGEX_NUMBER_ONLY = """^[0-9]+$"""
+
 // Thai + English + Arabic digits
 const val REGEX_THAI_ENGLISH_NUMBER = """^[\u0E01-\u0E3A\u0E40-\u0E4Ea-zA-Z0-9 ]+$"""
 
@@ -109,4 +112,6 @@ fun String.isAllowedSpecial(list: List<Char> = allowSpecial.filter { it.riskType
     }
   }
 }
+
+fun getAllowSpecialCharacter(risk: RiskType = RiskType.LOW): List<Char> = allowSpecial.filter { it.riskType.ordinal <= risk.ordinal }.map { it.character }
 

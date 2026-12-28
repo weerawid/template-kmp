@@ -12,6 +12,11 @@ import com.tw.appcommon.resources.ic_eye_open
 import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_person
 import com.tw.appcommon.utils.REGEX_EMAIL
+import com.tw.appcommon.utils.REGEX_ENGLISH_LOWER_ONLY
+import com.tw.appcommon.utils.REGEX_ENGLISH_UPPER_ONLY
+import com.tw.appcommon.utils.REGEX_NUMBER_ONLY
+import com.tw.appcommon.utils.getAllowSpecialCharacter
+import com.tw.appcommon.utils.isAllowedSpecial
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import com.tw.appdata.libs.localize.Localize
 
@@ -95,8 +100,15 @@ class SignUpUiState(
     val password = EditTextStateHolder(
       initialValue = "",
       validator = { value ->
+        val passwordLengthValid = isPasswordLength.validation(value)
+        val passwordUpperValid = isPasswordUpper.validation(value)
+        val passwordLowerValid = isPasswordLower.validation(value)
+        val passwordNumber = isPasswordNumber.validation(value)
+        val passwordSpecial = isPasswordSpecial.validation(value)
+
         return@EditTextStateHolder when {
           value.isEmpty() -> Localize.get("common_error_required")
+          listOf(passwordLengthValid, passwordUpperValid, passwordLowerValid, passwordNumber, passwordSpecial).any { false } -> Localize.get("common_error_required")
           else -> null
         }
       }
@@ -107,20 +119,64 @@ class SignUpUiState(
       validator = { value ->
         return@EditTextStateHolder when {
           value.isEmpty() -> Localize.get("common_error_required")
+          value != password.value -> Localize.get("common_error_password_mismatch")
           else -> null
         }
       }
     )
 
-//    val password: String = "",
-//    val passwordConfirm: String = "",
-//    val acceptConsent: Boolean = false,
+    val allowSpecialList = getAllowSpecialCharacter()
 
+    val isPasswordLength = TextStatusStateHolder(
+      label = Localize.get("signup_screen_password_rule_length_label", mapOf(
+        "min" to PASSWORD_MIN_LENGTH,
+        "max" to PASSWORD_MAX_LENGTH
+      )),
+      validator = { value -> value.length in PASSWORD_MIN_LENGTH..PASSWORD_MAX_LENGTH }
+    )
+    val isPasswordUpper = TextStatusStateHolder(
+      label = Localize.get("signup_screen_password_rule_uppercase_label"),
+      validator = { value -> REGEX_ENGLISH_UPPER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+    )
+    val isPasswordLower = TextStatusStateHolder(
+      label = Localize.get("signup_screen_password_rule_lowercase_label"),
+      validator = { value -> REGEX_ENGLISH_LOWER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+    )
+    val isPasswordNumber = TextStatusStateHolder(
+      label = Localize.get("signup_screen_password_rule_number_label"),
+      validator = { value -> REGEX_NUMBER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+    )
+    val isPasswordSpecial = TextStatusStateHolder(
+      label = Localize.get("signup_screen_password_rule_special_character_label", mapOf(
+        "symbols" to allowSpecialList.joinToString(separator = " ")
+      )),
+      validator = { value -> value.isNotEmpty() && value.isAllowedSpecial(allowSpecialList) }
+    )
+  }
 
+  @Stable
+  class TextStatusStateHolder(
+    val label: String,
+    private val validator: ((String) -> Boolean) = { false }
+  ) {
+
+    var isCorrect by mutableStateOf(false)
+      private set
+
+    fun validation(value: String): Boolean {
+      val isValid = validator.invoke(value)
+      this.isCorrect = isValid
+      return isValid
+    }
   }
 
   sealed class State {
     data object Initialize: State()
     data object SignIn: State()
+  }
+
+  companion object {
+    private const val PASSWORD_MIN_LENGTH = 8
+    private const val PASSWORD_MAX_LENGTH = 128
   }
 }

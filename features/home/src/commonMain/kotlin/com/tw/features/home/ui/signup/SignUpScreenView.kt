@@ -15,22 +15,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tw.appcommon.compose.appbar.AppBarType
 import com.tw.appcommon.compose.appbar.AppToolsBar
 import com.tw.appcommon.compose.button.AppButton
-import com.tw.appcommon.compose.checkbox.AppCheckBox
 import com.tw.appcommon.compose.edittext.AppEditText
-import com.tw.appcommon.compose.text.AppHyperLink
 import com.tw.appcommon.compose.text.AppText
-import com.tw.appcommon.resources.Res
-import com.tw.appcommon.resources.ic_email
-import com.tw.appcommon.resources.ic_lock
-import com.tw.appcommon.resources.ic_person
 import com.tw.appcommon.utils.theme.AppStatusBar
 import com.tw.appcommon.utils.theme.AppTheme
 import com.tw.appcommon.utils.theme.GetThemeColor
@@ -42,6 +34,7 @@ import com.tw.appcommon.utils.theme.spacing5
 import com.tw.appcommon.utils.theme.spacing7
 import com.tw.appcommon.utils.theme.spacing8
 import com.tw.appcommon.utils.theme.textSizeH1
+import com.tw.appcommon.utils.theme.textSizeSmall
 import com.tw.appcommon.utils.theme.textSizeTiny
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -138,49 +131,36 @@ private fun RegisterFormContent(
       .padding(horizontal = spacing5)
   ) {
 
-    PersonNameInput(input = state.input.personName)
+    Input(
+      modifier = Modifier.padding(top = spacing3),
+      input = state.input.personName
+    )
 
-    EmailInput(input = state.input.email)
+    Input(
+      modifier = Modifier.padding(top = spacing3),
+      input = state.input.email
+    )
 
-    PasswordInput(input = state.input.password)
+    Input(
+      modifier = Modifier.padding(top = spacing3),
+      input = state.input.password
+    )
 
-    PasswordInput(input = state.input.passwordConfirm)
+    Input(
+      modifier = Modifier.padding(top = spacing3),
+      input = state.input.passwordConfirm
+    )
 
     Column(
       modifier = Modifier
         .padding(top = spacing5)
-        .padding(horizontal = spacing8)
+        .padding(horizontal = spacing7)
     ) {
-      val textSize = textSizeTiny
-      AppText(
-        text = "\u25CF  ความยาว 15–128 ตัวอักษร",
-        color = colorScheme.onSurface,
-        fontSize = textSize
-      )
-
-      AppText(
-        text = "\u25CF  มีตัวอักษรพิมพ์ใหญ่ (A-Z)",
-        color = colorScheme.onSurface,
-        fontSize = textSize
-      )
-
-      AppText(
-        text = "\u25CF  มีตัวอักษรพิมพ์เล็ก (a-z)",
-        color = colorScheme.onSurface,
-        fontSize = textSize
-      )
-
-      AppText(
-        text = "\u25CF  มีตัวเลข (0-9)",
-        color = colorScheme.onSurface,
-        fontSize = textSize
-      )
-
-      AppText(
-        text = "\u25CF  มีอักขระพิเศษ (!@#\$%^&*)",
-        color = colorScheme.onSurface,
-        fontSize = textSize
-      )
+      TextStatus(status = state.input.isPasswordLength)
+      TextStatus(status = state.input.isPasswordUpper)
+      TextStatus(status = state.input.isPasswordLower)
+      TextStatus(status = state.input.isPasswordNumber)
+      TextStatus(status = state.input.isPasswordSpecial)
     }
 
 //    AppEditText(
@@ -214,7 +194,7 @@ private fun RegisterFormContent(
 }
 
 @Composable
-private fun PersonNameInput(
+private fun Input(
   modifier: Modifier = Modifier,
   input: EditTextStateHolder
 ) {
@@ -225,27 +205,20 @@ private fun PersonNameInput(
 }
 
 @Composable
-private fun EmailInput(
+private fun TextStatus(
   modifier: Modifier = Modifier,
-  input: EditTextStateHolder
+  status: SignUpUiState.TextStatusStateHolder
 ) {
-  AppEditText(
+  val themeColors = GetThemeColor().getThemeColor()
+
+  AppText(
     modifier = modifier,
-    input = input
+    text = status.label,
+    color = if (status.isCorrect) themeColors.success else themeColors.disabledContent,
+    fontSize = textSizeSmall,
+    fontWeight = if (status.isCorrect) FontWeight.Bold else FontWeight.Normal
   )
 }
-
-@Composable
-private fun PasswordInput(
-  modifier: Modifier = Modifier,
-  input: EditTextStateHolder
-) {
-  AppEditText(
-    modifier = modifier,
-    input = input
-  )
-}
-
 
 @Composable
 @Preview(showBackground = true)

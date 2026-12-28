@@ -246,8 +246,7 @@ private fun PasswordInput(
 ) {
   AppEditText(
     modifier = modifier,
-    input = input,
-    password = input.passwordConfig,
+    input = input
   )
 }
 

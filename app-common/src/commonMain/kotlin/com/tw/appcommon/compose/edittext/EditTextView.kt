@@ -53,8 +53,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun AppEditText(
 	modifier: Modifier = Modifier,
-	input: EditTextStateHolder,
-	password: EditTextPasswordConfig? = null,
+	input: EditTextStateHolder
 ) {
 	AppEditText(
 		modifier = modifier,
@@ -64,7 +63,7 @@ fun AppEditText(
 		error = input.errorMessage,
 		enabled = input.isEnabled,
 		onValueChange = input::onValueChange,
-		password = password,
+		password = input.passwordConfig,
 		drawableStart = input.drawableStart,
 	)
 }

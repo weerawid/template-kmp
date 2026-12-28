@@ -9,12 +9,12 @@ import org.jetbrains.compose.resources.getString
 object Localize {
   private var localize: LocalizePackModel? = null
 
-  fun get(key: String, vararg args: Pair<String, Any>? = emptyArray()): String {
+  fun get(key: String, args: Map<String, Any>? = null): String {
     val localizePack = localize?.localizeList?.firstOrNull { it.key == key }?.value
     val resourcePack = Res.allStringResources[key]?.let { runBlocking { getString(it) } }
     return (localizePack ?: resourcePack ?: key).let { word ->
-      args.takeIf { it.isNotEmpty() }
-        ?.let { textMap -> word.formatArgs(*textMap.filterNotNull().toTypedArray()) }
+      args?.takeIf { it.isNotEmpty() }
+        ?.let { textMap -> word.formatArgs(textMap) }
         ?: word
     }
   }
@@ -23,12 +23,9 @@ object Localize {
     this.localize = localizePack
   }
 
-  private fun String.formatArgs(vararg args: Pair<String, Any>): String {
-    val params = args.filterNotNull()
-      .associate { (key, value) -> key.lowercase() to value }
-
+  private fun String.formatArgs(args: Map<String, Any>): String {
     return Regex("""\{\{(\w+)\}\}""").replace(this) { match ->
-      params[match.groupValues[1].lowercase()]?.toString() ?: match.value
+      args[match.groupValues[1].lowercase()]?.toString() ?: match.value
     }
   }
 }

@@ -16,7 +16,7 @@ class SignUpViewModel(
 	val uiState = SignUpUiState()
 
 	fun initialize() {
-
+		uiState.initialize()
 	}
 
 	fun onClickSignUpButtonListener() {

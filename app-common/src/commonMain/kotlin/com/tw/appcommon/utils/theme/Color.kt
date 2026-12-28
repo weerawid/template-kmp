@@ -46,8 +46,8 @@ val colorOlive04 = Color(0xFFE2F4D3)
 
 // Success
 val colorEmerald01 = Color(0xFF073B2C)
-val colorEmerald02 = Color(0xFF126A4D)
-val colorEmerald03 = Color(0xFF81D7AD)
+val colorEmerald02 = Color(0xFF00854A)
+val colorEmerald03 = Color(0xFF4ADE80)
 val colorEmerald04 = Color(0xFFC5F4DA)
 
 // Warning

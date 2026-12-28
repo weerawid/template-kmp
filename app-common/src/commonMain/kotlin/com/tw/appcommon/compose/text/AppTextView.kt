@@ -69,7 +69,7 @@ fun AppText(
 		}
 		Text(
 			text = text,
-			color = if (enabled) color ?: colorScheme.primary else colorScheme.disabledContainer,
+			color = if (enabled) color ?: colorScheme.primary else colorScheme.getThemeColor().disabledContent,
 			modifier = modifier,
 			fontSize = fontSize,
 			fontWeight = fontWeight,
