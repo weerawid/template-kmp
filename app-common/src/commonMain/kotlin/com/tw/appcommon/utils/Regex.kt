@@ -115,3 +115,5 @@ fun String.isAllowedSpecial(list: List<Char> = allowSpecial.filter { it.riskType
 
 fun getAllowSpecialCharacter(risk: RiskType = RiskType.LOW): List<Char> = allowSpecial.filter { it.riskType.ordinal <= risk.ordinal }.map { it.character }
 
+fun String.hasSpecialCharacter(risk: RiskType = RiskType.LOW): Boolean =
+  allowSpecial.any { it.riskType <= risk && it.character in this }

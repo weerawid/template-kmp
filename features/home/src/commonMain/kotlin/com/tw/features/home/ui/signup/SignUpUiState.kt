@@ -16,7 +16,7 @@ import com.tw.appcommon.utils.REGEX_ENGLISH_LOWER_ONLY
 import com.tw.appcommon.utils.REGEX_ENGLISH_UPPER_ONLY
 import com.tw.appcommon.utils.REGEX_NUMBER_ONLY
 import com.tw.appcommon.utils.getAllowSpecialCharacter
-import com.tw.appcommon.utils.isAllowedSpecial
+import com.tw.appcommon.utils.hasSpecialCharacter
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import com.tw.appdata.libs.localize.Localize
 
@@ -150,7 +150,7 @@ class SignUpUiState(
       label = Localize.get("signup_screen_password_rule_special_character_label", mapOf(
         "symbols" to allowSpecialList.joinToString(separator = " ")
       )),
-      validator = { value -> value.isNotEmpty() && value.isAllowedSpecial(allowSpecialList) }
+      validator = { value -> value.hasSpecialCharacter() }
     )
   }
 
