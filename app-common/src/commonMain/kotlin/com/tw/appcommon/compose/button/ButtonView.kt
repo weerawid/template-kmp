@@ -296,8 +296,8 @@ private fun CreateTextButton(
 }
 
 @Composable
-@Preview
-fun Preview() {
+@Preview(showBackground = true)
+fun PreviewButton() {
 	AppButton(
 		enabled = true,
 		drawableIcon = Res.drawable.ic_shared,

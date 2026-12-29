@@ -11,7 +11,12 @@ import com.tw.appcommon.compose.toast.AppToastManager
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivityListener
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.core.component.KoinComponent
@@ -23,6 +28,13 @@ abstract class BaseViewModel: ViewModel(), KoinComponent {
 	val alertManager: AppAlertManager by inject()
 	val nativePopupManager: AppNativePopupManager by inject()
 	val navigator: AppNavigatorManager by inject()
+
+	private val _isLoading = MutableStateFlow(false)
+	val isLoading = _isLoading.asStateFlow()
+
+	protected fun <T> Flow<T>.withLoading(): Flow<T> =
+		onStart { _isLoading.value = true }
+			.onCompletion { _isLoading.value = false }
 
 	fun navigateBack() {
 		viewModelScope.launch {

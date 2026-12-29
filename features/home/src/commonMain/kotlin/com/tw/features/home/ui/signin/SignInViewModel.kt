@@ -3,10 +3,14 @@ package com.tw.features.home.ui.signin
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.navOptions
 import com.tw.appcommon.common.base.BaseViewModel
+import com.tw.appcommon.compose.button.FlagItem
 import com.tw.appcommon.functional.language.LanguageEnum
 import com.tw.appcommon.module.LanguageManager
 import com.tw.appcommon.module.ThemeManager
 import com.tw.appcommon.module.ThemeMode
+import com.tw.appcommon.resources.Res
+import com.tw.appcommon.resources.ic_flag_en
+import com.tw.appcommon.resources.ic_flag_th
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appdata.libs.cache.AppSession
 import com.tw.appdata.libs.localize.Localize
@@ -24,22 +28,28 @@ import kotlinx.coroutines.launch
 class SignInViewModel(
 	private val networkConnectivity: NetworkConnectivity,
 	private val appSession: AppSession,
-	languageManager: LanguageManager,
+	private val languageManager: LanguageManager,
 	private val themeManager: ThemeManager,
 	private val changeLanguageUseCase: ChangeLanguageUseCase
 ): BaseViewModel(){
 
 	val uiState = SignInUiState()
-	val language = languageManager.locale
 	val themeMode = themeManager.themeMode
-	private val _changingLanguage = MutableStateFlow(false)
-	val changingLanguage = _changingLanguage.asStateFlow()
-	private val _languageChangeFailed = MutableStateFlow(false)
-	val languageChangeFailed = _languageChangeFailed.asStateFlow()
 
 	init {
+		uiState.initView()
+		uiState.setLanguage(languageManager.locale.value)
 		viewModelScope.launch {
-			Localize.current.collect { uiState.initialize() }
+			languageManager.locale.collect { lang ->
+				uiState.initLocalize()
+				uiState.setLanguage(lang)
+			}
+		}
+
+		viewModelScope.launch {
+			themeManager.themeMode.collect { theme ->
+				uiState.setTheme(theme)
+			}
 		}
 	}
 
@@ -50,14 +60,14 @@ class SignInViewModel(
 	}
 
 	fun onClickChangeLanguage(language: LanguageEnum) {
-		if (_changingLanguage.value || language == this.language.value) return
-		_changingLanguage.value = true
-		_languageChangeFailed.value = false
+		if (isLoading.value || language == languageManager.locale.value) return
 		viewModelScope.launch {
 			changeLanguageUseCase.build(ChangeLanguageParams(locale = language.code))
-				.catch { _languageChangeFailed.value = true }
-				.onCompletion { _changingLanguage.value = false }
-				.collect()
+				.withLoading()
+				.collect { pack ->
+					Localize.setSession(pack)
+					languageManager.setLocale(pack.locale)
+				}
 		}
 	}
 
@@ -80,6 +90,10 @@ class SignInViewModel(
 	}
 
 	fun onClickForgotPasswordListener() {
+		navigateToSignUpScreen()
+	}
+
+	fun onClickSignUpListener() {
 		navigateToSignUpScreen()
 	}
 

@@ -35,11 +35,6 @@ class LocalizeRepositoryImpl(
   private val dataSession: DataSession
 ): LocalizeRepository {
 
-  override fun applyLanguage(pack: LocalizePackModel) {
-    languageManager.setLocale(pack.locale)
-    Localize.setSession(pack)
-  }
-
   override fun checkLocalizeVersion(): Flow<LocalizeVersionsModel> {
     return flow {
       val result = services.getLocalizeVersion()
