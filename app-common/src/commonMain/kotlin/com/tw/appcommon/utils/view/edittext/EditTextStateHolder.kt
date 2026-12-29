@@ -10,7 +10,10 @@ import org.jetbrains.compose.resources.DrawableResource
 class EditTextStateHolder(
   private val initialValue: String,
   private val validator: ((String) -> String?) = { null }
-): InputStateHolder<String>(initialValue) {
+): InputStateHolder() {
+
+  var value by mutableStateOf(initialValue)
+    private set
 
   var placeholder by mutableStateOf(label.orEmpty())
     private set
@@ -44,13 +47,15 @@ class EditTextStateHolder(
     return errorMessage == null
   }
 
-  override fun onValueChange(newValue: String) {
-    super.onValueChange(newValue)
+  fun onValueChange(newValue: String) {
+    isTouched = true
+    value = newValue
     validate()
   }
 
   override fun reset() {
     super.reset()
+    value = initialValue
     errorMessage = null
   }
 }

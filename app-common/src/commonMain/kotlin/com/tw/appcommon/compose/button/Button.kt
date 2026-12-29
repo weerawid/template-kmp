@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,7 @@ import com.tw.appcommon.utils.theme.spacing1
 import com.tw.appcommon.utils.theme.spacing3
 import com.tw.appcommon.utils.theme.textSizeBody
 import com.tw.appcommon.utils.theme.textSizeH4
+import com.tw.appcommon.utils.view.button.ButtonStateHolder
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -31,6 +33,27 @@ enum class ButtonType {
 	OUTLINED,
 	ELEVATED,
 	TEXT;
+}
+
+@Composable
+fun AppButton(
+	modifier: Modifier = Modifier,
+	state: ButtonStateHolder,
+	onClick: ()->Unit
+) {
+	LaunchedEffect(state) {
+		state.observeEnabled()
+	}
+
+	AppButton(
+		modifier = modifier,
+		label = state.label.orEmpty(),
+		enabled = state.isEnabled,
+		drawableIcon = state.drawableIcon,
+		fontSize = state.fontSize ?: textSizeBody,
+		type = state.buttonType ?: ButtonType.FILLED,
+		onClick = onClick
+	)
 }
 
 @Composable

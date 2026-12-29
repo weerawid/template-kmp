@@ -6,28 +6,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 @Stable
-abstract class InputStateHolder<T>(
-  private val initialValue: T
-) {
+abstract class InputStateHolder {
   var label by mutableStateOf<String?>(null)
-    private set
-
-  var value by mutableStateOf(initialValue)
     private set
 
   var isEnabled by mutableStateOf(true)
     private set
 
   var isTouched by mutableStateOf(false)
-    private set
+    protected set
 
   open fun setViewLabel(label: String) {
     this.label = label
-  }
-
-  open fun onValueChange(newValue: T) {
-    value = newValue
-    isTouched = true
   }
 
   open fun setViewEnabled(enable: Boolean) {
@@ -35,7 +25,6 @@ abstract class InputStateHolder<T>(
   }
 
   open fun reset() {
-    value = initialValue
     isTouched = false
   }
 }

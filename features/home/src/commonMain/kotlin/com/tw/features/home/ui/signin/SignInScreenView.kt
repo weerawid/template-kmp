@@ -194,11 +194,11 @@ private fun SignInFormSection(
         .padding(top = spacing11)
     ) {
 
-      UsernameInput(
+      Input(
         modifier = Modifier.fillMaxWidth().padding(top = spacing5),
         input = state.input.username
       )
-      PasswordInput(
+      Input(
         modifier = Modifier.fillMaxWidth().padding(top = spacing5),
         input = state.input.password
       )
@@ -229,27 +229,15 @@ private fun SignInFormSection(
 }
 
 @Composable
-private fun UsernameInput(
+private fun Input(
   modifier: Modifier = Modifier,
   input: EditTextStateHolder
 ) {
   AppEditText(
     modifier = modifier,
-    input = input,
+    state = input,
   )
 }
-
-@Composable
-private fun PasswordInput(
-  modifier: Modifier = Modifier,
-  input: EditTextStateHolder
-) {
-  AppEditText(
-    modifier = modifier,
-    input = input
-  )
-}
-
 
 @Composable
 @Preview(showBackground = true)

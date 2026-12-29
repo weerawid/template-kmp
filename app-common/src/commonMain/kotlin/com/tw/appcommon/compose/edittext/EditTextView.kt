@@ -53,18 +53,18 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun AppEditText(
 	modifier: Modifier = Modifier,
-	input: EditTextStateHolder
+	state: EditTextStateHolder
 ) {
 	AppEditText(
 		modifier = modifier,
-		label = input.label.orEmpty(),
-		value = input.value,
-		placeholder = input.placeholder,
-		error = input.errorMessage,
-		enabled = input.isEnabled,
-		onValueChange = input::onValueChange,
-		password = input.passwordConfig,
-		drawableStart = input.drawableStart,
+		label = state.label.orEmpty(),
+		value = state.value,
+		placeholder = state.placeholder,
+		error = state.errorMessage,
+		enabled = state.isEnabled,
+		onValueChange = state::onValueChange,
+		password = state.passwordConfig,
+		drawableStart = state.drawableStart,
 	)
 }
 
@@ -83,9 +83,11 @@ fun AppEditText(
 	password: EditTextPasswordConfig? = null,
 	onValueChange: ((String)->Unit) = { /* nothing */ }
 ) {
+	val isPassword = password != null
+
 	val colorScheme = GetThemeColor()
 	var focus by remember { mutableStateOf(false) }
-	var isMark by remember { mutableStateOf(password != null) }
+	var isMark by remember(isPassword) { mutableStateOf(isPassword) }
 
 	@Composable
 	fun textfield(modifier: Modifier = Modifier) {

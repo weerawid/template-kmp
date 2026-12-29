@@ -12,11 +12,12 @@ import com.tw.appcommon.resources.ic_eye_open
 import com.tw.appcommon.resources.ic_lock
 import com.tw.appcommon.resources.ic_person
 import com.tw.appcommon.utils.REGEX_EMAIL
-import com.tw.appcommon.utils.REGEX_ENGLISH_LOWER_ONLY
-import com.tw.appcommon.utils.REGEX_ENGLISH_UPPER_ONLY
-import com.tw.appcommon.utils.REGEX_NUMBER_ONLY
+import com.tw.appcommon.utils.REGEX_HAS_ENGLISH_LOWER
+import com.tw.appcommon.utils.REGEX_HAS_ENGLISH_UPPER
+import com.tw.appcommon.utils.REGEX_HAS_NUMBER
 import com.tw.appcommon.utils.getAllowSpecialCharacter
 import com.tw.appcommon.utils.hasSpecialCharacter
+import com.tw.appcommon.utils.view.button.ButtonStateHolder
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import com.tw.appdata.libs.localize.Localize
 
@@ -97,9 +98,11 @@ class SignUpUiState(
       }
     )
 
-    val password = EditTextStateHolder(
+    val password: EditTextStateHolder = EditTextStateHolder(
       initialValue = "",
       validator = { value ->
+        if (passwordConfirm.isTouched) passwordConfirm.validate()
+
         val passwordLengthValid = isPasswordLength.validation(value)
         val passwordUpperValid = isPasswordUpper.validation(value)
         val passwordLowerValid = isPasswordLower.validation(value)
@@ -108,13 +111,13 @@ class SignUpUiState(
 
         return@EditTextStateHolder when {
           value.isEmpty() -> Localize.get("common_error_required")
-          listOf(passwordLengthValid, passwordUpperValid, passwordLowerValid, passwordNumber, passwordSpecial).any { false } -> Localize.get("common_error_required")
+          listOf(passwordLengthValid, passwordUpperValid, passwordLowerValid, passwordNumber, passwordSpecial).any { !it } -> Localize.get("common_error_password_requirements_not_met")
           else -> null
         }
       }
     )
 
-    val passwordConfirm = EditTextStateHolder(
+    val passwordConfirm: EditTextStateHolder = EditTextStateHolder(
       initialValue = "",
       validator = { value ->
         return@EditTextStateHolder when {
@@ -136,21 +139,31 @@ class SignUpUiState(
     )
     val isPasswordUpper = TextStatusStateHolder(
       label = Localize.get("signup_screen_password_rule_uppercase_label"),
-      validator = { value -> REGEX_ENGLISH_UPPER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+      validator = { value -> REGEX_HAS_ENGLISH_UPPER.toRegex().containsMatchIn(value) }
     )
     val isPasswordLower = TextStatusStateHolder(
       label = Localize.get("signup_screen_password_rule_lowercase_label"),
-      validator = { value -> REGEX_ENGLISH_LOWER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+      validator = { value -> REGEX_HAS_ENGLISH_LOWER.toRegex().containsMatchIn(value) }
     )
     val isPasswordNumber = TextStatusStateHolder(
       label = Localize.get("signup_screen_password_rule_number_label"),
-      validator = { value -> REGEX_NUMBER_ONLY.toRegex(RegexOption.IGNORE_CASE).containsMatchIn(value) }
+      validator = { value -> REGEX_HAS_NUMBER.toRegex().containsMatchIn(value) }
     )
     val isPasswordSpecial = TextStatusStateHolder(
       label = Localize.get("signup_screen_password_rule_special_character_label", mapOf(
         "symbols" to allowSpecialList.joinToString(separator = " ")
       )),
-      validator = { value -> value.hasSpecialCharacter() }
+      validator = { value -> value.hasSpecialCharacter(allowSpecialList) }
+    )
+
+    private val requiredFields = listOf(personName, email, password, passwordConfirm)
+    private val passwordValid = listOf(isPasswordLength, isPasswordUpper, isPasswordLower, isPasswordNumber, isPasswordSpecial)
+
+    val submitButton = ButtonStateHolder(
+      label = Localize.get("signup_screen_form_submit_label"),
+      enabledWhen = {
+        requiredFields.all { it.value.isNotBlank() && it.errorMessage == null } && passwordValid.all { it.isCorrect }
+      }
     )
   }
 

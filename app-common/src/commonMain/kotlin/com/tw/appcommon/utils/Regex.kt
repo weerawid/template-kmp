@@ -36,6 +36,11 @@ const val REGEX_THAI_ENGLISH_NUMBER = """^[\u0E01-\u0E3A\u0E40-\u0E4Ea-zA-Z0-9 ]
 // Email
 const val REGEX_EMAIL = """^[a-zA-Z0-9_+'-]+(?:\.[a-zA-Z0-9_+'-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"""
 
+//Validation
+const val REGEX_HAS_ENGLISH_UPPER = """[A-Z]"""
+const val REGEX_HAS_ENGLISH_LOWER = """[a-z]"""
+const val REGEX_HAS_NUMBER = """[0-9]"""
+
 
 private val allowSpecial = listOf<SpecialCharacterType>(
   /** hyphen */
@@ -102,7 +107,9 @@ private val allowSpecial = listOf<SpecialCharacterType>(
   SpecialCharacterType(RiskType.DANGEROUS, '`'),
 )
 
-fun String.isAllowedSpecial(list: List<Char> = allowSpecial.filter { it.riskType.ordinal <= RiskType.LOW.ordinal }.map { it.character }): Boolean {
+fun getAllowSpecialCharacter(risk: RiskType = RiskType.LOW): List<Char> = allowSpecial.filter { it.riskType.ordinal <= risk.ordinal }.map { it.character }
+
+fun String.isAllowedSpecial(list: List<Char> = getAllowSpecialCharacter()): Boolean {
   return all { char ->
     when {
       char.isLetterOrDigit() -> true
@@ -113,7 +120,5 @@ fun String.isAllowedSpecial(list: List<Char> = allowSpecial.filter { it.riskType
   }
 }
 
-fun getAllowSpecialCharacter(risk: RiskType = RiskType.LOW): List<Char> = allowSpecial.filter { it.riskType.ordinal <= risk.ordinal }.map { it.character }
 
-fun String.hasSpecialCharacter(risk: RiskType = RiskType.LOW): Boolean =
-  allowSpecial.any { it.riskType <= risk && it.character in this }
+fun String.hasSpecialCharacter(list: List<Char> = getAllowSpecialCharacter()): Boolean = list.any { it in this }

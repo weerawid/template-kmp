@@ -35,7 +35,6 @@ import com.tw.appcommon.utils.theme.spacing7
 import com.tw.appcommon.utils.theme.spacing8
 import com.tw.appcommon.utils.theme.textSizeH1
 import com.tw.appcommon.utils.theme.textSizeSmall
-import com.tw.appcommon.utils.theme.textSizeTiny
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -112,7 +111,7 @@ fun SignUpScreenView(
     ) {
       AppButton(
         modifier = Modifier,
-        label = state.localizeText.labelSubmitButton,
+        state = state.input.submitButton,
         onClick = clickSignUpButton,
       )
     }
@@ -200,7 +199,7 @@ private fun Input(
 ) {
   AppEditText(
     modifier = modifier,
-    input = input
+    state = input
   )
 }
 
