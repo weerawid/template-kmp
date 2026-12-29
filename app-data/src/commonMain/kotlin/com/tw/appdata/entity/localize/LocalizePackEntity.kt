@@ -3,8 +3,8 @@ package com.tw.appdata.entity.localize
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import com.tw.appcommon.functional.language.LanguageEnum
-import com.tw.appdomain.repository.model.LocalizeDataModel
-import com.tw.appdomain.repository.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.model.LocalizeDataModel
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
 import kotlin.time.Clock
 
 @Entity(

@@ -1,8 +1,8 @@
-package com.tw.appdomain.repository
+package com.tw.appdomain.repository.localize
 
-import com.tw.appdomain.repository.model.LocalizeLanguageVersionModel
-import com.tw.appdomain.repository.model.LocalizePackModel
-import com.tw.appdomain.repository.model.LocalizeVersionsModel
+import com.tw.appdomain.repository.localize.model.LocalizeLanguageVersionModel
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.model.LocalizeVersionsModel
 import kotlinx.coroutines.flow.Flow
 
 interface LocalizeRepository {

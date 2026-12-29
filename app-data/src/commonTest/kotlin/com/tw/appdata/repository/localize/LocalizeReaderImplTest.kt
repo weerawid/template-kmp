@@ -2,8 +2,8 @@ package com.tw.appdata.repository.localize
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.tw.appdata.libs.cache.DataSession
-import com.tw.appdomain.repository.model.LocalizeDataModel
-import com.tw.appdomain.repository.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.model.LocalizeDataModel
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

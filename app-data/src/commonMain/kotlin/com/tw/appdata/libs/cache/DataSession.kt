@@ -1,7 +1,7 @@
 package com.tw.appdata.libs.cache
 
 import com.tw.appdata.libs.cache.utils.Session
-import com.tw.appdomain.repository.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
 import kotlin.reflect.KClass
 import kotlin.time.Clock
 

@@ -1,7 +1,7 @@
 package com.tw.appdata.service.localize.model
 
-import com.tw.appdomain.repository.model.LocalizeLanguageVersionModel
-import com.tw.appdomain.repository.model.LocalizeVersionsModel
+import com.tw.appdomain.repository.localize.model.LocalizeLanguageVersionModel
+import com.tw.appdomain.repository.localize.model.LocalizeVersionsModel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant

@@ -6,14 +6,15 @@ import com.tw.appcommon.utils.REGEX_EMAIL
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appdata.libs.cache.AppSession
 import com.tw.appdata.libs.localize.Localize
+import com.tw.appdomain.repository.identity.model.IdentityRegisterVerificationParams
+import com.tw.appdomain.usecase.identity.IdentityRegisterVerificationUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SignUpViewModel(
-	private val networkConnectivity: NetworkConnectivity,
-	private val appSession: AppSession
+	private val registerVerificationUseCase: IdentityRegisterVerificationUseCase,
 ): BaseViewModel(){
 
 	val uiState = SignUpUiState()
@@ -25,9 +26,16 @@ class SignUpViewModel(
 	}
 
 	fun onClickSignUpButtonListener() {
-//		if (validate()) {
-//
-//		}
+//		val params = IdentityRegisterVerificationParams(
+//      encryptedRandomKey = TODO(),
+//      encryptedPassword = TODO(),
+//      email = TODO(),
+//      firstName = TODO(),
+//      lastName = TODO(),
+//      birthDay = TODO(),
+//      phoneNo = TODO(),
+//      userType = TODO()
+//    )
 	}
 
 //	private fun validate(): Boolean {

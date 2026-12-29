@@ -2,7 +2,7 @@ package com.tw.appdata.libs.localize
 
 import com.tw.appcommon.resources.Res
 import com.tw.appcommon.resources.allStringResources
-import com.tw.appdomain.repository.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking

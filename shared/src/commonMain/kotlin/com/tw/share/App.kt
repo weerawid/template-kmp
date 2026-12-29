@@ -7,7 +7,8 @@ import com.tw.appcommon.module.ThemeManager
 import com.tw.appcommon.module.ThemeMode
 import com.tw.appcommon.utils.theme.AppStatusBarHost
 import com.tw.appcommon.utils.theme.AppTheme
-import com.tw.share.di.appDataModule
+import com.tw.appdata.di.appDataModule
+import com.tw.share.config.AppConfig
 import com.tw.share.di.appModule
 import com.tw.share.di.coreModule
 import com.tw.share.di.featureModule
@@ -26,7 +27,7 @@ fun App(config: KoinAppDeclaration? = null) {
       platformModule,
       coreModule,
       appModule,
-      appDataModule,
+      appDataModule(AppConfig.BASE_HOST_API),
       featureModule
     )
   }), content = {

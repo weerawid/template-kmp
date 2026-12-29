@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import com.tw.appcommon.compose.appbar.AppBarType
 import com.tw.appcommon.compose.appbar.AppToolsBar
@@ -44,21 +43,25 @@ fun SignUpRouteScreen() {
 
   val vm: SignUpViewModel = koinViewModel()
 
+  val appToolbar = layoutToolbar(vm::navigateBack)
+  val signUpForm = layoutSignUpForm(vm.uiState)
+
   SignUpScreenView(
     state = vm.uiState,
-    clickSignUpButton = vm::onClickSignUpButtonListener,
-    backPressed = vm::navigateBack
+    toolbar = appToolbar,
+    signupForm =  signUpForm,
+    clickSignUpButton = vm::onClickSignUpButtonListener
   )
 }
 
 @Composable
 fun SignUpScreenView(
   state: SignUpUiState,
+  toolbar: (@Composable () -> Unit),
+  signupForm: (@Composable () -> Unit),
   clickSignUpButton: (() -> Unit) = {},
-  backPressed: (()-> Unit) = {}
 ) {
   val colors = MaterialTheme.colorScheme
-  val focusManager = LocalFocusManager.current
   val overlap = spacing5
 
   Column(
@@ -69,13 +72,7 @@ fun SignUpScreenView(
       .navigationBarsPadding()
       .imePadding(),
   ) {
-    AppToolsBar(
-      appBarType = AppBarType.LEADING,
-      containerColor = colorTransparent,
-      leadingColor = colors.onBackground
-    ) {
-      backPressed.invoke()
-    }
+    toolbar()
 
     Column(
       modifier = Modifier
@@ -93,9 +90,7 @@ fun SignUpScreenView(
         fontWeight = FontWeight.Bold
       )
 
-      RegisterFormContent(
-        state = state,
-      )
+      signupForm()
     }
 
     Row(
@@ -113,11 +108,26 @@ fun SignUpScreenView(
   }
 }
 
-@Composable
-private fun RegisterFormContent(
-  state: SignUpUiState
-) {
+
+
+private fun layoutToolbar(
+  onBackPressed: (() -> Unit)
+) = @Composable {
   val colorScheme = GetThemeColor()
+
+  AppToolsBar(
+    appBarType = AppBarType.LEADING,
+    containerColor = colorTransparent,
+    leadingColor = colorScheme.onBackground
+  ) {
+    onBackPressed()
+  }
+}
+
+@Composable
+private fun layoutSignUpForm(
+  state: SignUpUiState,
+) = @Composable {
 
   Column(
     modifier = Modifier
@@ -217,11 +227,19 @@ private fun TextStatus(
 @Composable
 @Preview(showBackground = true)
 private fun Preview() {
+  val state = SignUpUiState().apply {
+    initialize()
+  }
+  
+  val appToolbar = layoutToolbar({})
+  val signUpForm = layoutSignUpForm(state)
+
   AppTheme(darkTheme = true) {
     SignUpScreenView(
-      state = SignUpUiState().apply {
-        initialize()
-      },
+      state = state,
+      toolbar = appToolbar,
+      signupForm = signUpForm,
+      clickSignUpButton = {},
     )
   }
 }

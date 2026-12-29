@@ -45,6 +45,8 @@ kotlin {
 
       implementation(libs.kotlinx.datetime)
       implementation(libs.kotlinx.serialization.json)
+      implementation("dev.whyoleg.cryptography:cryptography-core:0.6.0")
+      implementation("dev.whyoleg.cryptography:cryptography-provider-optimal:0.6.0")
 
       implementation(libs.ktor.core)
       implementation(libs.ktor.negotiation)

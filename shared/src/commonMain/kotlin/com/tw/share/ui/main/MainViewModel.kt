@@ -6,7 +6,7 @@ import com.tw.appcommon.functional.devices.DeviceInfo
 import com.tw.appcommon.module.LanguageManager
 import com.tw.appdata.libs.cache.AppSession
 import com.tw.appdata.libs.localize.Localize
-import com.tw.appdomain.usecase.FetchLocalizeUseCase
+import com.tw.appdomain.usecase.localize.FetchLocalizeUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -5,8 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.tw.appcommon.di.AndroidAppAction
-import com.tw.appdata.repository.localize.LocalizeRepositoryImpl
-import com.tw.appdomain.repository.LocalizeRepository
 import com.tw.apptemplate.ui.action.CommonAction
 import com.tw.share.App
 import org.koin.android.ext.koin.androidContext

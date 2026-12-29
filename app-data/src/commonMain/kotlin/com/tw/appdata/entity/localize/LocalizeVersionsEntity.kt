@@ -3,8 +3,8 @@ package com.tw.appdata.entity.localize
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.tw.appdomain.repository.model.LocalizeLanguageVersionModel
-import com.tw.appdomain.repository.model.LocalizeVersionsModel
+import com.tw.appdomain.repository.localize.model.LocalizeLanguageVersionModel
+import com.tw.appdomain.repository.localize.model.LocalizeVersionsModel
 import kotlin.time.Instant
 
 @Entity(tableName = "tbl_localize_versions")

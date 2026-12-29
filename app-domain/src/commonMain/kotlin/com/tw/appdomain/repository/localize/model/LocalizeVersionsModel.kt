@@ -1,4 +1,4 @@
-package com.tw.appdomain.repository.model
+package com.tw.appdomain.repository.localize.model
 
 import kotlin.time.Instant
 

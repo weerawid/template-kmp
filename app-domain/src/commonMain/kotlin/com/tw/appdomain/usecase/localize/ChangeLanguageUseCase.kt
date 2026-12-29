@@ -1,11 +1,9 @@
-package com.tw.appdomain.usecase
+package com.tw.appdomain.usecase.localize
 
 import com.tw.appdomain.common.BaseUseCase
-import com.tw.appdomain.repository.LocalizeRepository
-import com.tw.appdomain.repository.model.LocalizePackModel
+import com.tw.appdomain.repository.localize.LocalizeRepository
+import com.tw.appdomain.repository.localize.model.LocalizePackModel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.single
 
 data class ChangeLanguageParams(val locale: String)
 
