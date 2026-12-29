@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.Flow
 
 class FetchLocalizeUseCase(
   private val repository: LocalizeRepository
-): BaseUseCase.WithOutParams<LocalizePackModel>() {
+): BaseUseCase.WithParams<String, LocalizePackModel>() {
 
-  override fun onExecute(): Flow<LocalizePackModel> {
-    return repository.fetchLocalize()
+  override fun onExecute(params: String): Flow<LocalizePackModel> {
+    return repository.fetchLocalize(params)
   }
 }

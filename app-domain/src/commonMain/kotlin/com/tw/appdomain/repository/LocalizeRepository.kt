@@ -8,5 +8,6 @@ import kotlinx.coroutines.flow.Flow
 interface LocalizeRepository {
   fun checkLocalizeVersion(): Flow<LocalizeVersionsModel>
   fun findLocalizeVersion(locale: String): Flow<LocalizeLanguageVersionModel?>
-  fun fetchLocalize(): Flow<LocalizePackModel>
+  fun fetchLocalize(locale: String): Flow<LocalizePackModel>
+  fun applyLanguage(pack: LocalizePackModel)
 }

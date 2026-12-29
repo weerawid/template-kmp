@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
@@ -32,7 +31,6 @@ import com.tw.appcommon.utils.memory.UserPrefs
 import com.tw.appcommon.utils.theme.cornerRadius6
 import com.tw.appcommon.utils.theme.imageSize32
 import com.tw.share.AppNavHost
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
@@ -88,9 +86,7 @@ fun MainViewScreen(
   content: @Composable () -> Unit
 ) {
   val permission = rememberNotificationPermission()
-  val scope = rememberCoroutineScope()
-
-  scope.launch {
+  LaunchedEffect(Unit) {
     when (permission.getStatus()) {
       NotificationPermissionStatus.NotRequested -> permission.requestPermission()
       NotificationPermissionStatus.NeedsSettings -> permission.openSetting()

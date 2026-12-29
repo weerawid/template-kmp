@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import platform.Foundation.NSUserDefaults
 
 actual class DevicePrefs : Prefs("device_prefs") {
+  actual var themeMode = prefValue<String>("device_theme_mode")
   actual var language = prefValue<String>(DEVICE_LANGUAGE)
   actual var notificationPermissionReq = prefValue<Boolean>(NOTIFICATION_PERMISSION_REQUESTED)
 

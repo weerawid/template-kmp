@@ -14,27 +14,36 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tw.appcommon.compose.button.AppButton
 import com.tw.appcommon.compose.edittext.AppEditText
+import com.tw.appcommon.compose.preferences.AppLanguageButton
+import com.tw.appcommon.compose.preferences.AppThemeButton
 import com.tw.appcommon.compose.text.AppHyperLink
 import com.tw.appcommon.compose.text.AppText
+import com.tw.appcommon.functional.language.LanguageEnum
+import com.tw.appcommon.module.ThemeMode
 import com.tw.appcommon.resources.Res
 import com.tw.appcommon.resources.ic_store_logo
 import com.tw.appcommon.resources.img_hero_landing_login
@@ -69,7 +78,17 @@ fun SignInRouteScreen(userHash: String?) {
   SignInScreenView(
     state = vm.uiState,
     onSignIn = vm::onClickButtonSignInListener,
-    onForgotPassword = vm::onClickForgotPasswordListener
+    onForgotPassword = vm::onClickForgotPasswordListener,
+    preferences = {
+      val language by vm.language.collectAsStateWithLifecycle()
+      val theme by vm.themeMode.collectAsStateWithLifecycle()
+      val changing by vm.changingLanguage.collectAsStateWithLifecycle()
+      val failed by vm.languageChangeFailed.collectAsStateWithLifecycle()
+      SignInPreferences(
+        language, theme, vm.uiState.localizeText, changing, failed,
+        vm::onClickChangeLanguage, vm::onChangeTheme
+      )
+    }
   )
 }
 
@@ -78,6 +97,7 @@ fun SignInScreenView(
   state: SignInUiState,
   onSignIn: () -> Unit,
   onForgotPassword: () -> Unit,
+  preferences: @Composable () -> Unit = {},
 ) {
   val tagRegister = "REGISTER"
 
@@ -100,7 +120,7 @@ fun SignInScreenView(
     Column(
       verticalArrangement = Arrangement.spacedBy(-overlap)
     ) {
-      SignInHeroSection(overlap)
+      SignInHeroSection(overlap, preferences)
       SignInFormSection(
         state = state,
         onSignIn = onSignIn,
@@ -130,7 +150,7 @@ fun SignInScreenView(
 }
 
 @Composable
-private fun SignInHeroSection(overlap: Dp) {
+private fun SignInHeroSection(overlap: Dp, preferences: @Composable () -> Unit) {
   Box(
     modifier = Modifier.fillMaxWidth(),
     contentAlignment = Alignment.BottomCenter
@@ -142,6 +162,9 @@ private fun SignInHeroSection(overlap: Dp) {
       contentScale = ContentScale.Crop,
       modifier = Modifier.fillMaxWidth().height(imageSize256)
     )
+    Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(horizontal = spacing4)) {
+      preferences()
+    }
     Column(
       modifier = Modifier
         .padding(bottom = overlap + spacing3),
@@ -154,6 +177,29 @@ private fun SignInHeroSection(overlap: Dp) {
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary
       )
+    }
+  }
+}
+
+@Composable
+private fun SignInPreferences(
+  language: LanguageEnum,
+  theme: ThemeMode,
+  labels: SignInUiState.LocalizeText,
+  changing: Boolean,
+  failed: Boolean,
+  onLanguage: (LanguageEnum) -> Unit,
+  onTheme: (ThemeMode) -> Unit
+) {
+  Column(horizontalAlignment = Alignment.End) {
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing3)) {
+      AppLanguageButton(language = language, changing = changing, onLanguageChange = onLanguage)
+      AppThemeButton(theme = theme, labelFor = labels::themeLabel, onThemeChange = onTheme)
+    }
+    if (failed) {
+      Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small) {
+        Text(labels.languageError, Modifier.padding(spacing3))
+      }
     }
   }
 }

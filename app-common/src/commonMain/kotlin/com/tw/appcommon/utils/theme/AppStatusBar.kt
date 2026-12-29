@@ -1,7 +1,6 @@
 package com.tw.appcommon.utils.theme
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,7 +27,7 @@ fun AppStatusBarHost(content: @Composable () -> Unit) {
   val styles = remember { mutableStateListOf<() -> BarStyle>() }
   val style = styles.lastOrNull()?.invoke()
   val color = style?.color ?: MaterialTheme.colorScheme.background
-  PlatformStatusBarIcons(style?.darkIcons ?: !isSystemInDarkTheme())
+  PlatformStatusBarIcons(style?.darkIcons ?: !isAppInDarkTheme())
 
   CompositionLocalProvider(LocalStyles provides styles) {
     Box(Modifier.fillMaxSize()) {
@@ -45,7 +44,7 @@ fun AppStatusBarHost(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun AppStatusBar(color: Color, darkIcons: Boolean = !isSystemInDarkTheme()) {
+fun AppStatusBar(color: Color, darkIcons: Boolean = !isAppInDarkTheme()) {
   val styles = LocalStyles.current ?: return
   val style = rememberUpdatedState(BarStyle(color, darkIcons))
   // Navigation transitions can keep two destinations composed at once.

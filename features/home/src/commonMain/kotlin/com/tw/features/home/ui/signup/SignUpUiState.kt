@@ -17,57 +17,61 @@ import com.tw.appcommon.utils.REGEX_HAS_ENGLISH_UPPER
 import com.tw.appcommon.utils.REGEX_HAS_NUMBER
 import com.tw.appcommon.utils.getAllowSpecialCharacter
 import com.tw.appcommon.utils.hasSpecialCharacter
+import com.tw.appcommon.utils.view.InputStateHolder
 import com.tw.appcommon.utils.view.button.ButtonStateHolder
 import com.tw.appcommon.utils.view.edittext.EditTextStateHolder
 import com.tw.appdata.libs.localize.Localize
 
 
 @Stable
-class SignUpUiState(
-
-) {
+class SignUpUiState {
   var localizeText by mutableStateOf(LocalizeText())
     private set
 
   val input: Input = Input()
 
   fun initialize() {
+    input.personName.setViewDrawableStart(Res.drawable.ic_person)
+    input.email.setViewDrawableStart(Res.drawable.ic_email)
+    input.password.setViewDrawableStart(Res.drawable.ic_lock)
+    input.passwordConfirm.setViewDrawableStart(Res.drawable.ic_lock)
+
     localizeText = LocalizeText(
       labelHeaderTitle = Localize.get("signup_screen_header_title"),
       labelSubmitButton = Localize.get("signup_screen_form_submit_label"),
     )
 
-    input.personName.apply {
-      setViewLabel(Localize.get("signup_screen_form_full_name_label"))
-      setViewDrawableStart(Res.drawable.ic_person)
-    }
+    input.personName.setViewLabel(Localize.get("signup_screen_form_full_name_label"))
+    input.email.setViewLabel(Localize.get("signup_screen_form_email_label"))
+    input.password.setViewLabel(Localize.get("signup_screen_form_password_label"))
+    input.passwordConfirm.setViewLabel(Localize.get("signup_screen_form_confirm_password_label"))
 
-    input.email.apply {
-      setViewLabel(Localize.get("signup_screen_form_email_label"))
-      setViewDrawableStart(Res.drawable.ic_email)
-    }
+    val passwordConfig = EditTextPasswordConfig(
+      showPasswordLabel = Localize.get("common_show"),
+      hidePasswordLabel = Localize.get("common_hide"),
+      showPasswordDrawable = Res.drawable.ic_eye_open,
+      hidePasswordDrawable = Res.drawable.ic_eye_close
+    )
+    input.password.setViewPasswordConfig(passwordConfig)
+    input.passwordConfirm.setViewPasswordConfig(passwordConfig)
 
-    input.password.apply {
-      setViewLabel(Localize.get("signup_screen_form_password_label"))
-      setViewDrawableStart(Res.drawable.ic_lock)
-      setViewPasswordConfig(EditTextPasswordConfig(
-        showPasswordLabel = Localize.get("common_show"),
-        hidePasswordLabel = Localize.get("common_hide"),
-        showPasswordDrawable = Res.drawable.ic_eye_open,
-        hidePasswordDrawable = Res.drawable.ic_eye_close
-      ))
-    }
-
-    input.passwordConfirm.apply {
-      setViewLabel(Localize.get("signup_screen_form_confirm_password_label"))
-      setViewDrawableStart(Res.drawable.ic_lock)
-      setViewPasswordConfig(EditTextPasswordConfig(
-        showPasswordLabel = Localize.get("common_show"),
-        hidePasswordLabel = Localize.get("common_hide"),
-        showPasswordDrawable = Res.drawable.ic_eye_open,
-        hidePasswordDrawable = Res.drawable.ic_eye_close
-      ))
-    }
+    input.isPasswordLength.setViewLabel(
+      Localize.get(
+        "signup_screen_password_rule_length_label",
+        mapOf("min" to PASSWORD_MIN_LENGTH, "max" to PASSWORD_MAX_LENGTH)
+      )
+    )
+    input.isPasswordUpper.setViewLabel(Localize.get("signup_screen_password_rule_uppercase_label"))
+    input.isPasswordLower.setViewLabel(Localize.get("signup_screen_password_rule_lowercase_label"))
+    input.isPasswordNumber.setViewLabel(Localize.get("signup_screen_password_rule_number_label"))
+    input.isPasswordSpecial.setViewLabel(
+      Localize.get(
+        "signup_screen_password_rule_special_character_label",
+        mapOf("symbols" to input.allowSpecialList.joinToString(" "))
+      )
+    )
+    input.submitButton.setViewLabel(localizeText.labelSubmitButton)
+    input.refreshErrors()
   }
 
   data class LocalizeText(
@@ -131,36 +135,30 @@ class SignUpUiState(
     val allowSpecialList = getAllowSpecialCharacter()
 
     val isPasswordLength = TextStatusStateHolder(
-      label = Localize.get("signup_screen_password_rule_length_label", mapOf(
-        "min" to PASSWORD_MIN_LENGTH,
-        "max" to PASSWORD_MAX_LENGTH
-      )),
       validator = { value -> value.length in PASSWORD_MIN_LENGTH..PASSWORD_MAX_LENGTH }
     )
     val isPasswordUpper = TextStatusStateHolder(
-      label = Localize.get("signup_screen_password_rule_uppercase_label"),
       validator = { value -> REGEX_HAS_ENGLISH_UPPER.toRegex().containsMatchIn(value) }
     )
     val isPasswordLower = TextStatusStateHolder(
-      label = Localize.get("signup_screen_password_rule_lowercase_label"),
       validator = { value -> REGEX_HAS_ENGLISH_LOWER.toRegex().containsMatchIn(value) }
     )
     val isPasswordNumber = TextStatusStateHolder(
-      label = Localize.get("signup_screen_password_rule_number_label"),
       validator = { value -> REGEX_HAS_NUMBER.toRegex().containsMatchIn(value) }
     )
     val isPasswordSpecial = TextStatusStateHolder(
-      label = Localize.get("signup_screen_password_rule_special_character_label", mapOf(
-        "symbols" to allowSpecialList.joinToString(separator = " ")
-      )),
       validator = { value -> value.hasSpecialCharacter(allowSpecialList) }
     )
 
     private val requiredFields = listOf(personName, email, password, passwordConfirm)
     private val passwordValid = listOf(isPasswordLength, isPasswordUpper, isPasswordLower, isPasswordNumber, isPasswordSpecial)
 
+    fun refreshErrors() {
+      requiredFields.filter { it.errorMessage != null }.forEach { it.validate() }
+    }
+
     val submitButton = ButtonStateHolder(
-      label = Localize.get("signup_screen_form_submit_label"),
+      label = "",
       enabledWhen = {
         requiredFields.all { it.value.isNotBlank() && it.errorMessage == null } && passwordValid.all { it.isCorrect }
       }
@@ -169,10 +167,8 @@ class SignUpUiState(
 
   @Stable
   class TextStatusStateHolder(
-    val label: String,
-    private val validator: ((String) -> Boolean) = { false }
-  ) {
-
+    private val validator: (String) -> Boolean
+  ) : InputStateHolder() {
     var isCorrect by mutableStateOf(false)
       private set
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tw.appcommon.compose.edittext.EditTextPasswordConfig
+import com.tw.appcommon.module.ThemeMode
 import com.tw.appcommon.resources.Res
 import com.tw.appcommon.resources.ic_email
 import com.tw.appcommon.resources.ic_eye_close
@@ -26,7 +27,11 @@ class SignInUiState {
       labelHeaderDesc = Localize.get("signin_screen_hero_tagline_desc"),
       labelForgotLabel = Localize.get("signin_screen_form_forgot_password_label"),
       labelForgotHyperLink = Localize.get("signin_screen_signup_link_label"),
-      labelSignInButton = Localize.get("signin_screen_form_submit_label")
+      labelSignInButton = Localize.get("signin_screen_form_submit_label"),
+      themeSystem = Localize.get("common_theme_system_label"),
+      themeLight = Localize.get("common_theme_light_label"),
+      themeDark = Localize.get("common_theme_dark_label"),
+      languageError = Localize.get("common_language_switch_error")
     )
 
     input.username.apply {
@@ -43,6 +48,8 @@ class SignInUiState {
         hidePasswordDrawable = Res.drawable.ic_eye_close
       ))
     }
+    if (input.username.errorMessage != null) input.username.validate()
+    if (input.password.errorMessage != null) input.password.validate()
   }
 
   data class LocalizeText(
@@ -53,7 +60,17 @@ class SignInUiState {
     val labelForgotLabel: String = "",
     val labelForgotHyperLink: String = "",
     val labelSignInButton: String = "",
-  )
+    val themeSystem: String = "",
+    val themeLight: String = "",
+    val themeDark: String = "",
+    val languageError: String = ""
+  ) {
+    fun themeLabel(mode: ThemeMode): String = when (mode) {
+      ThemeMode.SYSTEM -> themeSystem
+      ThemeMode.LIGHT -> themeLight
+      ThemeMode.DARK -> themeDark
+    }
+  }
 
   @Stable
   class Input {

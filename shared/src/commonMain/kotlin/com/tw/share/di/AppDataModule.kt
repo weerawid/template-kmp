@@ -1,6 +1,9 @@
 package com.tw.share.di
 
+import com.tw.appcommon.functional.language.getLanguageDevice
 import com.tw.appcommon.module.LanguageManager
+import com.tw.appcommon.module.ThemeManager
+import com.tw.appcommon.utils.memory.DevicePrefs
 import com.tw.appdata.dao.localize.LocalizePackDao
 import com.tw.appdata.dao.localize.LocalizeVersionsDao
 import com.tw.appdata.database.localize.LocalizeDatabase
@@ -12,10 +15,10 @@ import com.tw.appdata.service.localize.LocalizeService
 import com.tw.appdata.service.localize.LocalizeServiceImpl
 import com.tw.appdomain.repository.LocalizeRepository
 import com.tw.share.config.AppConfig
+import kotlin.time.Clock
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import kotlin.time.Clock
 
 val appDataModule = module {
 
@@ -24,7 +27,8 @@ val appDataModule = module {
   singleOf(::DataSession)
   singleOf(::UserSession)
 
-  singleOf(::LanguageManager)
+  single { LanguageManager(get<DevicePrefs>().language, getLanguageDevice()) }
+  single { ThemeManager(get<DevicePrefs>().themeMode) }
   single<LocalizeVersionsDao> { get<LocalizeDatabase>().getLocalizeVersionsDao() }
   single<LocalizePackDao> { get<LocalizeDatabase>().getLocalizePackDao() }
   single<LocalizeService> {

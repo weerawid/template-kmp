@@ -7,6 +7,7 @@ import com.tw.appdata.entity.localize.LocalizeVersionsEntity
 import com.tw.appdata.entity.localize.toModel
 import com.tw.appdata.libs.cache.DataSession
 import com.tw.appdata.libs.cache.utils.withCache
+import com.tw.appdata.libs.localize.Localize
 import com.tw.appdata.service.localize.LocalizeService
 import com.tw.appdata.service.localize.model.LocalizeActiveRequest
 import com.tw.appdata.service.localize.model.LocalizeActiveResponse
@@ -34,6 +35,11 @@ class LocalizeRepositoryImpl(
   private val dataSession: DataSession
 ): LocalizeRepository {
 
+  override fun applyLanguage(pack: LocalizePackModel) {
+    languageManager.setLocale(pack.locale)
+    Localize.setSession(pack)
+  }
+
   override fun checkLocalizeVersion(): Flow<LocalizeVersionsModel> {
     return flow {
       val result = services.getLocalizeVersion()
@@ -55,49 +61,26 @@ class LocalizeRepositoryImpl(
     }.flowOn(Dispatchers.IO)
   }
 
-  override fun fetchLocalize(): Flow<LocalizePackModel> {
-    val locale = languageManager.locale.value.code
-    return combine(
-      findLocalizeVersion(locale),
-      activeLocalize(locale)
-    ){ Pair(it[0] as LocalizeLanguageVersionModel?, it[1] as LocalizeActiveResponse?) }
-      .map { (remote, active) ->
-        var local = localizeVersionsDao.getLocaleVersions(locale)
-        val shouldUpdate = local == null || remote == null || remote.version > local.versions
-        val shouldReset = local == null || remote == null || remote.version < local.versions || remote.version == 0L
+  override fun fetchLocalize(locale: String): Flow<LocalizePackModel> {
+    return combine(findLocalizeVersion(locale), activeLocalize(locale)) { remote, active ->
+      val local = localizeVersionsDao.getLocaleVersions(locale)
+      val version = if (local == null || remote == null || remote.version != local.versions || remote.version == 0L) {
+        val checksum = local?.checksum?.takeIf { remote != null && remote.version > local.versions }
+        val pack = services.getLocalizePack(LocalizePackRequest(locale, checksum)).toResult()
+        check(pack.locale == locale)
+        localizePackDao.upsertAll(pack.toEntity())
+        val updated = LocalizeVersionsEntity(locale, pack.version, pack.checksum, pack.lastUpdated)
+        localizeVersionsDao.upsert(updated)
+        updated
+      } else {
+        local
+      }
 
-        val result = if (shouldUpdate || shouldReset) {
-          if (shouldReset) {
-            local = null
-
-            localizeVersionsDao.truncateTable()
-            localizePackDao.truncateTable()
-          }
-
-          val request = LocalizePackRequest(locale = locale, local?.checksum)
-          val localizeModel = services.getLocalizePack(request).toResult()
-          val localizeEntity = localizeModel.toEntity()
-
-          val localizeVersion = LocalizeVersionsEntity(
-            locale = locale,
-            versions = remote?.version ?: 0,
-            checksum = localizeModel.checksum,
-            lastCheckedAt = localizeModel.lastUpdated
-          )
-
-          localizeVersionsDao.upsert(localizeVersion)
-          localizePackDao.upsertAll(localizeEntity)
-
-          localizeEntity.toModel(local)
-        } else {
-          localizePackDao.getAll().toModel(local)
-        }
-
-        val localActive = localizePackDao.getAllLocalizeKey(locale)
-        val localizeNotActive = localActive.filterNot { it in (active?.activeKeys ?: emptyList()) }
-
-        localizePackDao.deleteSelected(locale,localizeNotActive)
-        return@map result
-      }.withCache(dataSession.localize)
+      val activeKeys = active.activeKeys.toSet()
+      val rows = localizePackDao.getAll(locale)
+      val inactive = rows.map { it.localizeKey }.filterNot { it in activeKeys }
+      if (inactive.isNotEmpty()) localizePackDao.deleteSelected(locale, inactive)
+      rows.filter { it.localizeKey in activeKeys }.toModel(version)
+    }.withCache(dataSession.localize, ignoreCache = dataSession.localize.get()?.locale != locale)
   }
 }

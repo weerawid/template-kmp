@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -41,13 +40,9 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SignUpRouteScreen() {
-  AppStatusBar(color = colorTransparent, darkIcons = true)
+  AppStatusBar(color = colorTransparent)
 
   val vm: SignUpViewModel = koinViewModel()
-
-  LaunchedEffect(vm) {
-    vm.initialize()
-  }
 
   SignUpScreenView(
     state = vm.uiState,
@@ -212,7 +207,7 @@ private fun TextStatus(
 
   AppText(
     modifier = modifier,
-    text = status.label,
+    text = status.label.orEmpty(),
     color = if (status.isCorrect) themeColors.success else themeColors.disabledContent,
     fontSize = textSizeSmall,
     fontWeight = if (status.isCorrect) FontWeight.Bold else FontWeight.Normal

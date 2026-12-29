@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.gyanoba.inspektor.Inspektor
 import com.tw.appcommon.functional.devices.DeviceInfo
 import com.tw.appcommon.utils.infomation.AppInfo
+import com.tw.appcommon.utils.memory.DevicePrefs
 import com.tw.appcommon.utils.memory.UserPrefs
 import com.tw.appcommon.utils.network.NetworkManager
 import com.tw.appcommon.utils.network.Networkable
@@ -59,6 +60,7 @@ actual val platformModule = module {
 
   singleOf(::NotificationHandler)
   single { NetworkManager.build(get()) } bind Networkable::class
+  singleOf(::DevicePrefs)
   singleOf(::UserPrefs)
   singleOf(::AppInfo)
   singleOf(::DeviceInfo)

@@ -1,12 +1,15 @@
 package com.tw.features.home.ui.signup
 
+import androidx.lifecycle.viewModelScope
 import com.tw.appcommon.common.base.BaseViewModel
 import com.tw.appcommon.utils.REGEX_EMAIL
 import com.tw.appcommon.utils.network.connectivity.NetworkConnectivity
 import com.tw.appdata.libs.cache.AppSession
+import com.tw.appdata.libs.localize.Localize
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class SignUpViewModel(
 	private val networkConnectivity: NetworkConnectivity,
@@ -15,8 +18,10 @@ class SignUpViewModel(
 
 	val uiState = SignUpUiState()
 
-	fun initialize() {
-		uiState.initialize()
+	init {
+		viewModelScope.launch {
+			Localize.current.collect { uiState.initialize() }
+		}
 	}
 
 	fun onClickSignUpButtonListener() {

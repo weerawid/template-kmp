@@ -12,8 +12,8 @@ import com.tw.appdata.entity.localize.LocalizePackEntity
 
 @Dao
 abstract class LocalizePackDao(database: RoomDatabase): RoomDao(database, "tbl_localize_pack") {
-  @Query("SELECT * FROM tbl_localize_pack")
-  abstract suspend fun getAll(): List<LocalizePackEntity>
+  @Query("SELECT * FROM tbl_localize_pack WHERE locale = :locale")
+  abstract suspend fun getAll(locale: String): List<LocalizePackEntity>
 
   @Query("SELECT * FROM tbl_localize_pack WHERE locale=:local AND localize_key=:key")
   abstract suspend fun getLocalize(key: String, local: String): List<LocalizePackEntity>
